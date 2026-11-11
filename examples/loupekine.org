@@ -610,13 +610,13 @@ Spring layout stats
 (sw-stats "1st snark" first-snark)
 (sw-stats "2nd snark" second-snark)
 
-(def spring-node-opts @{:shape "circle"
+(def spring-node-opts @{:shape "square"
                         :fillcolor "#E2E8F0"
                         :color "#334155"
                         :penwidth "1.2"})
 
 (def svg-spring-petersen (to-svg (petersen)
-                                 :rankdir "TB"
+                                 :rankdir "RL"
                                  :layout "spring"
                                  :path "img/loupekine-petersen-spring.svg"
                                  :label-edges false
@@ -626,7 +626,7 @@ Spring layout stats
         (length svg-spring-petersen))
 
 (def svg-spring-first (to-svg first-snark
-                              :rankdir "TB"
+                              :rankdir "RL"
                               :layout "spring"
                               :path "img/loupekine-first-spring.svg"
                               :label-edges false
@@ -636,7 +636,7 @@ Spring layout stats
         (length svg-spring-first))
 
 (def svg-spring-second (to-svg second-snark
-                               :rankdir "TB"
+                               :rankdir "RL"
                                :layout "spring"
                                :path "img/loupekine-second-spring.svg"
                                :label-edges false
@@ -650,9 +650,9 @@ Spring layout stats
 : spring  petersen    crossings 8 -> 3 (planar false fallback false)
 : spring  1st snark   crossings 32 -> 30 (planar false fallback false)
 : spring  2nd snark   crossings 31 -> 17 (planar false fallback false)
-: wrote img/loupekine-petersen-spring.svg (6190 bytes)
-: wrote img/loupekine-first-spring.svg (14150 bytes)
-: wrote img/loupekine-second-spring.svg (14171 bytes)
+: wrote img/loupekine-petersen-spring.svg (6570 bytes)
+: wrote img/loupekine-first-spring.svg (14806 bytes)
+: wrote img/loupekine-second-spring.svg (14913 bytes)
 
 
 [[file:img/loupekine-petersen-spring.svg]]

@@ -1,4 +1,4 @@
-;;; tangle-docs.el --- tangle janet src blocks -*- lexical-binding: t; -*-
+;;; tangle-docs.el --- tangle janet examples -*- lexical-binding: t; -*-
 
 ;;; Commentary:
 ;;   Every doc/*.org and doc/topics/*.org in the library has a tangle target
@@ -7,44 +7,31 @@
 ;;; Code:
 (require 'org)
 
-(defvar tangle-docs--out "doc/topics.janet")
-(defvar tangle-docs--dir "doc/examples")
-
 (setq-default comment-start "#")
 
-(defun tangle-docs--sources ()
-  "All org sources with a janet tangle target."
-  (append (list "doc/overview.org")
-          (sort (mapcar (lambda (f) (concat "doc/topics/" f))
-                        (delq nil
-                              (mapcar (lambda (f)
-                                        (and (string-suffix-p ".org" f) f))
-                                      (directory-files
-                                       "doc/topics" nil
-                                       directory-files-no-dot-files-regexp t)))))))
+(defconst tangle-docs--out "doc/examples.janet")
+(defconst tangle-docs--dir "doc/examples")
 
-(let ((sources (tangle-docs--sources))
-      (written nil)
-      (lbr (make-string 79 ?=)))
+(defun tangle-docs--sources ()
+  (cons "doc/overview.org"
+        (directory-files "doc/topics" t "\\.org\\'")))
+
+(let ((written nil))
   (make-directory tangle-docs--dir t)
-  (dolist (f sources)
-    (unless (file-exists-p f)
-      (error "tangle-docs: missing %s" f))
-    (find-file f)
-    (setq written (append written (or (org-babel-tangle) nil)))
-    (kill-buffer))
-  (let ((parts nil))
-    (dolist (f written)
-      (when (file-exists-p f)
-        (push (concat (format "\n\n#%s\n#  file: %s\n#%s\n\n"
-                              lbr (file-relative-name f) lbr)
-                      (with-temp-buffer
-                        (insert-file-contents f)
-                        (buffer-string)))
-              parts)))
-    (with-temp-file tangle-docs--out
-      (insert (apply #'concat (nreverse parts)))))
-  (message "tangle-docs: %d files -> %s" (length written) tangle-docs--out))
+  (dolist (old (directory-files tangle-docs--dir t "\\.janet\\'"))
+    (delete-file old))
+  (dolist (source (tangle-docs--sources))
+    (unless (file-exists-p source)
+      (error "tangle-docs: missing %s" source))
+    (with-current-buffer (find-file-noselect source)
+      (setq written (append written (org-babel-tangle)))
+      (kill-buffer)))
+  (unless written
+    (error "tangle-docs: no examples tangled"))
+  (with-temp-file tangle-docs--out
+    (dolist (file written)
+      (insert (format "\n# --- %s ---\n\n" (file-relative-name file)))
+      (insert-file-contents file))))
 
 (provide 'tangle-docs)
 ;;; tangle-docs.el ends here

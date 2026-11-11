@@ -439,8 +439,14 @@ Returns the SVG content as a string.
         library-layout? (not (get graphviz-engines engine))]
     # compute library layouts in-process: positions are pinned via
     # to-dot's :node-positions key and drawn without re-layout (-n2)
+    (def layout-keys
+      (if (and library-layout? (= engine "tala") (not (get opts :direction)))
+        (array/concat @[] graph-keys
+                      [:direction
+                       (string/ascii-lower (string (get opts :rankdir "tb")))])
+        graph-keys))
     (def layout (when library-layout?
-                  (graph-layout g engine ;graph-keys)))
+                  (graph-layout g engine ;layout-keys)))
     (def layout-pos (when layout (get layout :pos)))
     (when (and library-layout? (nil? layout-pos))
       (error (string "to-svg: layout '" engine "' ineligible: "
@@ -452,7 +458,7 @@ Returns the SVG content as a string.
         (spit out-path (_lombardi-svg g layout (merge opts {:layout-name engine})))
         (string (slurp out-path)))
       (do
-    (def fwd (array ;graph-keys))
+    (def fwd (array ;layout-keys))
     # drawing-wide colour options
     (colour-into-opts fwd :node-opts :fillcolor (get opts :node-color))
     (colour-into-opts fwd :edge-opts :color (get opts :edge-color))

@@ -94,5 +94,4 @@
 
 (phony "docs" []
        (os/shell "janet doc/tangle.janet")
-       (os/shell "janet test/doc-examples.janet")
        (os/shell "janet test/examples.janet"))

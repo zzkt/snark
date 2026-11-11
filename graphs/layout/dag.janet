@@ -1027,21 +1027,38 @@ Returns band height, i.e.  tallest node on the level."
 
 (defn- _arc-control-points
   "Orthogonal staircase for a span>1 arc through its dummy chain."
-  [from-pn to-pn chains top-y level-height]
+  [from-pn to-pn chains top-y level-height flow-half]
   (let [cps @[]
         chain (get chains (tuple (from-pn :node) (to-pn :node)))]
     (when chain
       (var cur-x (from-pn :cx))
+      (def source-half (min flow-half (/ (from-pn :h) 2)))
       (for k (from-pn :level) (to-pn :level)
         (def y (+ (top-y k) (level-height k)))
-        (array/push cps @[cur-x y])
+        (def start-y (if (= k (from-pn :level))
+                       (+ (from-pn :cy) source-half)
+                       y))
+        (array/push cps @[cur-x start-y])
         (def next-x (if (< k (- (to-pn :level) 1))
                        ((chain (- k (from-pn :level))) :cx)
                        (to-pn :cx)))
         (array/push cps @[next-x y])
         (set cur-x next-x))
-      (array/push cps @[cur-x (to-pn :cy)]))
-    cps))
+      (array/pop cps)
+      (let [half-h (min flow-half (/ (to-pn :h) 2))
+            tip-y (- (to-pn :cy) half-h)
+            prev-p (cps (- (length cps) 1))
+            dx (- (prev-p 0) cur-x)
+            dy (- (prev-p 1) tip-y)
+            dist (math/sqrt (+ (* dx dx) (* dy dy)))
+            pad 11.0
+            base (if (> dist 0)
+                   @[(+ cur-x (* pad (/ dx dist)))
+                     (+ tip-y (* pad (/ dy dist)))]
+                   @[cur-x (- tip-y pad)])]
+        (array/push cps base)
+        (array/push cps @[cur-x tip-y]))
+      cps)))
 
 (defn- _node-positions
   "Centres in output orientation, plus each node's rank within its level."
@@ -1056,13 +1073,14 @@ Returns band height, i.e.  tallest node on the level."
 (defn- _build-control-points
   "Control points for every arc that was split into a dummy chain."
   [simple-arcs levels pn-by-name chains top-y level-height direction]
+  (def flow-half (if (or (= direction :lr) (= direction :rl)) 27.0 18.0))
   (def control-points @{})
   (each a simple-arcs
     (def span (- (levels (a :to)) (levels (a :from))))
     (when (> span 1)
       (def cps (_arc-control-points
                  (pn-by-name (a :from)) (pn-by-name (a :to))
-                 chains top-y level-height))
+                 chains top-y level-height flow-half))
       (when (pos? (length cps))
         (put control-points (tuple (a :from) (a :to))
              (seq [p :in cps] (_transform (p 0) (p 1) direction))))))

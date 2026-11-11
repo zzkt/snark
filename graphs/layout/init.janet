@@ -99,11 +99,12 @@
     (when (nil? layout)
       (error (string "graph-layout: unknown layout '" layout-name "'")))
     (when direction
+      (def d (string/ascii-lower (string direction)))
       (if phylo?
-        (case direction
-          "TB" (array/push fwd :vertical true)
-          "BT" (do (array/push fwd :vertical true) (array/push fwd :mirror true))
-          "RL" (array/push fwd :mirror true))
+        (case d
+          "tb" (array/push fwd :vertical true)
+          "bt" (do (array/push fwd :vertical true) (array/push fwd :mirror true))
+          "rl" (array/push fwd :mirror true))
         (array/push fwd :direction
-          (case direction "TB" "tb" "BT" "bt" "LR" "lr" "RL" "rl" "lr"))))
+          (case d "tb" "tb" "bt" "bt" "lr" "lr" "rl" "rl" "lr"))))
     (apply layout g fwd)))

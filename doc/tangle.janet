@@ -1,18 +1,22 @@
 # -*- mode: janet; -*-
-# doc/tangle: build doc/examples.janet from src blocks in the docs
+# doc/tangle: build examples.janet from src blocks in the docs
 
-(def emacs (or (os/getenv "EMACS") "emacs"))
 (def dir "doc/examples")
 (def out "doc/examples.janet")
 
-(os/shell (string emacs " --batch -Q -l doc/tangle-docs.el"))
+(def emacs (or (os/getenv "EMACS") "emacs"))
 
-(if (and (os/stat dir) (os/stat out))
-  (do
-    (def n
-      (length (filter (fn [f] (string/has-suffix? ".janet" f))
-                      (map string (os/dir dir)))))
-    (def blocks (length (string/split "\n" (slurp out))))
-    (print (string "tangled " n " files (" blocks " lines) into " out))
-    n)
-  0)
+(def status
+  (os/execute [emacs "--batch" "-Q" "-l" "doc/tangle-docs.el"] :p))
+
+(unless (zero? status)
+  (error (string "emacs tangle failed (exit " status ")")))
+
+(unless (and (os/stat dir) (os/stat out))
+  (error (string "tangle did not write " out)))
+
+(def n
+  (length (filter |(string/has-suffix? ".janet" $0)
+                  (map string (os/dir dir)))))
+
+(print (string "tangled " n " files into " out))

@@ -120,6 +120,8 @@ in reverse order back toward the source.```
    :layout      — graphviz layout engine (default: "dot").
                   dot, neato, fdp, sfdp, twopi, circo, osage, patchwork.
 
+   :direction   — with :layout "tala", the TALA direction; tb, bt, lr, rl.
+
    :label-edges — include edge weights as labels (default false)
 
    :node-positions — table {node [x y]} pinning node positions
@@ -176,7 +178,8 @@ in reverse order back toward the source.```
   # optional TALA hierarchical layout
   (def tala-direction
     (when (= (get opts :layout) "tala")
-      (case rankdir "TB" "tb" "BT" "bt" "LR" "lr" "RL" "rl" "lr")))
+      (case (string/ascii-lower (string (or (get opts :direction) rankdir)))
+        "tb" "tb" "bt" "bt" "lr" "lr" "rl" "rl" "lr")))
   (def tala (when tala-direction
               (_tala_layout-dag g :direction tala-direction)))
   (def tala-eligible (and tala (tala :eligible)))
