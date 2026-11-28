@@ -3,7 +3,7 @@
 
 #  A Hamiltonian path visits every vertex of a graph exactly once. A Hamiltonian
 #  cycle visits every vertex exactly once and returns to the starting point.
-#  Both are NP-complete. Uses an exact backtracking search where the difficulty
+#  Both are NP-complete. Uses an exact backtracking search, where the difficulty
 #  arises in deciding what to prune.
 #
 #  Reference: Diestel 2025, Graph Theory. Ch. 10 (Hamilton cycles)
@@ -13,15 +13,16 @@
 (import ./util :prefix "")
 (import ./connectivity :prefix "")
 
+# ==============================================================================
+#  Necessary and sufficient conditions
+# ==============================================================================
 
 (defn- degrees-of
   "Degree of every vertex of `g`, in the order of `(nodes g)`."
-  [g]
-  (map (fn [v] (length (neighbours g v))) (nodes g)))
-
+  [g] (map (fn [v] (length (neighbours g v))) (nodes g)))
 
 (define hamiltonian-possible?
-  ```True when graph `g` meets the necessary conditions for a cycle or path.
+  ```True if graph `g` meets the necessary conditions for a cycle or path.
 
 `mode` can be :cycle (default) or :path. The predicate is a necessary condition,
 but does not guarantee existence, only that a search is worth pursuing.
@@ -43,7 +44,6 @@ vertices have degree exactly 1.
       (and (>= n 3)
            (all (fn [d] (>= d 2)) deg)
            (graph-connected? g)))))
-
 
 (define hamiltonian-dirac-sufficient?
   ```True if Dirac's sufficient condition holds for graph `g`.
@@ -70,7 +70,6 @@ exist if the predicate returns false.
       (cmp a b)
       (cmp (deg a) (deg b)))))
 
-
 (defn- hamiltonian-index
   ```Hamiltonian index of graph `g` with each adjacency row in Warnsdorff order.
 
@@ -90,7 +89,6 @@ Returns array of [labels adj degree]
     (each row adj (sort-with row order))
     [labels adj deg]))
 
-
 (defn- hamiltonian-budget
   "A table holding :node-limit ceiling and running expansion count."
   [opts]
@@ -98,7 +96,6 @@ Returns array of [labels adj degree]
   @{:limit (if (number? limit) limit math/inf)
     :expanded 0
     :exceeded false})
-
 
 (defn- hamiltonian-exceeded
   "Error if :node-limit is exceeded."
@@ -109,7 +106,6 @@ Returns array of [labels adj degree]
                  (budget :limit) ". Nothing is concluded either way: raise "
                  ":node-limit to search more of the " size " vertices.")))
 
-
 (defn- hamiltonian-run
   ```One DFS from the index `start`.
 
@@ -118,13 +114,14 @@ Return array of vertices of a cycle or path, or nil.
   [adj labels start closes budget]
   (def size (length adj))
   (def limit (budget :limit))
-  (var expanded (budget :expanded))
-  (var exceeded false)
   (def on-path @[])
   (def stamp @[])
   (def queue @[])
   (def path @[start])
+  # mutable
   (var stamp-id 0)
+  (var expanded (budget :expanded))
+  (var exceeded false)
   (for i 0 size
     (array/push on-path 0)
     (array/push stamp 0)
@@ -176,22 +173,21 @@ Return array of vertices of a cycle or path, or nil.
   (put budget :exceeded exceeded)
   (when done (map labels done)))
 
-
 (defn- hamiltonian-closes
   "Boolean array over the indexed adjacency marking the vertices adjacent to
-`start` so the search can determine a closed cycle from an open path."
+`start` used to determine a closed cycle from an open path."
   [adj start]
   (def closes (map (fn [_] false) (range (length adj))))
   (each w (adj start) (put closes w true))
   closes)
 
 (defn- has-cut-vertex?
-  "True when graph `g` has a vertex whose removal disconnects it."
+  "True if graph `g` has a vertex whose removal disconnects it."
   [g]
   (not (empty? (articulation-points g))))
 
 (defn- hamiltonian-order
-  "The vertices to try as a start, tightest first."
+  "The vertices to try as startin gpoints, tightest first."
   [adj deg]
   (let [leaf (first (seq [i :in (range (length adj)) :when (= (deg i) 1)] i))
         others (array ;(seq [i :in (range (length adj)) :when (not= (deg i) 1)] i))]
@@ -200,10 +196,15 @@ Return array of vertices of a cycle or path, or nil.
       (sort-with others (by-degree deg)))))
 
 
+# ==============================================================================
+#  Hamiltonian cycle
+# ==============================================================================
+
 (define hamiltonian-cycle
   ```Find a Hamiltonian cycle in the graph `g`, or nil if none exists.
 
-Returns [v_0 v_1 … v_{n-1}] such that each consecutive pair, and (v_{n-1}, v_0), is an edge.
+Returns [v_0 v_1 … v_{n-1}] such that each consecutive pair,
+                            and (v_{n-1}, v_0), is an edge.
 ```
   [g :any-graph & kvs] :any
   (cond
@@ -215,9 +216,14 @@ Returns [v_0 v_1 … v_{n-1}] such that each consecutive pair, and (v_{n-1}, v_0
              start (first (hamiltonian-order adj deg))
             closes (hamiltonian-closes adj start)
             r (hamiltonian-run adj labels start closes budget)]
-        (when (get budget :exceeded) (hamiltonian-exceeded (length adj) budget))
+        (when (get budget :exceeded)
+          (hamiltonian-exceeded (length adj) budget))
         r))))
 
+
+# ==============================================================================
+#  Hamiltonian path
+# ==============================================================================
 
 (define hamiltonian-path
   ```Find a Hamiltonian path of `g`, or nil if none exists.
@@ -236,5 +242,6 @@ Returns [v_0 v_1 … v_{n-1}] of distinct vertices with (v_i, v_{i+1}) an edge.
         (each s starts
           (when (and (nil? found) (not (get budget :exceeded)))
             (set found (hamiltonian-run adj labels s nil budget))))
-        (when (get budget :exceeded) (hamiltonian-exceeded (length adj) budget))
+        (when (get budget :exceeded)
+          (hamiltonian-exceeded (length adj) budget))
         found))))

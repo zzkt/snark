@@ -22,7 +22,6 @@
       (residual-adjust rg u v cap)))
   rg)
 
-
 (define bfs-augmenting-path
   ```BFS to find an augmenting path from `s` to `t` in residual graph `rg`.
 
@@ -76,6 +75,10 @@ Returns [path flow] or nil if none exists.```
   flows)
 
 
+# ==============================================================================
+#  Edmonds-Karp max flow
+# ==============================================================================
+
 (define edmonds-karp
   ```Edmonds-Karp max flow algorithm (BFS-based augmenting paths).
 
@@ -99,6 +102,10 @@ Returns {:flow value :flows {u: {v: flow_on_edge}}
         (residual-push rg path flow))))
   @{:flow max-flow :flows (extract-flows g rg) :residual rg})
 
+
+# ==============================================================================
+#  Dinic max flow
+# ==============================================================================
 
 (define dinic
   ```Dinic's max flow algorithm (level graph & blocking flow).
@@ -169,6 +176,10 @@ Returns {:flow value :flows {u: {v: flow_on_edge}}
     :phases phases :augmentations augmentations})
 
 
+# ==============================================================================
+#  Min cut
+# ==============================================================================
+
 (define residual-reachable
   ```Nodes reachable from `s` in residual graph `rg` through arcs with positive capacity.```
   [rg :digraph s :node-label] :table
@@ -185,7 +196,6 @@ Returns {:flow value :flows {u: {v: flow_on_edge}}
         (put reachable v true)
         (array/push data v))))
   reachable)
-
 
 (define min-cut
  ```Find minimum s-t cut using residual graph from max-flow.

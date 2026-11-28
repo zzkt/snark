@@ -1,5 +1,5 @@
 # -*- mode: janet; -*-
-# graphs/tree: Rooted tree wrappers over digraph or weighted graph
+# graphs/tree: Trees (as wrappers for digraph or weighted graph)
 
 (import deft :prefix "")
 (import ./digraph :prefix "")

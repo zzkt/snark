@@ -82,7 +82,7 @@
                  own edge-data. Undirected keys are canonical.
                  All parallel edges of a multigraph share one key.
 
-Returns a string suitable for writing to a .gexf file.
+ Returns a string suitable for writing to a .gexf file.
 ```
   [g :weighted & keys] :string
    (def opts (table ;keys))

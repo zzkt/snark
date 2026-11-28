@@ -1,8 +1,8 @@
 # -*- mode: janet; -*-
 # graphs/cores: k-core decomposition and related notions
 
-# Batagelj-Zaveršnik peeling for core numbers, standard decomposition
-# subgraphs: core, shell, crust, corona and onion layers.
+# Batagelj-Zaveršnik peeling for core numbers,
+# standard decomposition subgraphs; core, shell, crust, corona and onion layers.
 
 (import deft :prefix "")
 (import ./types :prefix "")

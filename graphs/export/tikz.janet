@@ -53,7 +53,7 @@
 
 (defn- tikz-chain-pos
   "Return [x y] for node index `idx` in a chain with `n` nodes.
-   direction LR: horizontal row; TB: vertical column."
+ direction LR: horizontal row; TB: vertical column."
   [idx n direction]
   (def spacing 1.5)
   (case direction
@@ -84,6 +84,7 @@
             (when (not= u v) (put-in rt [v u] true))))
         rt)
       nil))
+
   (defn succs
     "Sorted successor candidates of `cur` with pending edges [v w]."
     [cur]
@@ -92,6 +93,7 @@
       (def e (get pending (ekey cur v)))
       (when e (array/push out @[v (e 2)])))
     (sort out (fn [a b] (< (a 0) (b 0)))))
+
   (defn preds
     "Sorted predecessor candidates of `cur` with pending edges [v w]."
     [cur]
@@ -100,6 +102,7 @@
       (def e (get pending (ekey v cur)))
       (when e (array/push out @[v (e 2)])))
     (sort out (fn [a b] (< (a 0) (b 0)))))
+
   (defn consume
     "Remove and return the pending edge (u v)."
     [u v]
@@ -107,6 +110,7 @@
     (put pending (ekey u v) nil)
     (-- left)
     e)
+
   (def chains @[])
   (while (pos? left)
     # seed the chain with lexicographically smallest pending edge
@@ -265,11 +269,11 @@ Directed edges use the built-in `>=` latex arrow tip, no arrows library needed.
    :tikz-opts — extra options for the tikzpicture environment (default "")
 
 
-Each graph's edges are decomposed into maximal chain paths so paths and trees
-should read naturally. Node labels are sanitised into valid unique TikZ names.
-A drawing should never merge two distinct nodes.
+ Each graph's edges are decomposed into maximal chain paths so paths and trees
+ should read naturally. Node labels are sanitised into valid unique TikZ names.
+ A drawing should never merge two distinct nodes.
 
-Returns a string suitable for writing to a .tex file or embedding in a document.
+ Returns a string suitable for writing to a .tex file or embedding in a document.
 ```
   [g :weighted & keys] :string
   (def opts (table ;keys))

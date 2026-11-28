@@ -9,7 +9,7 @@
 (deftfn- undirected-cycle-present?
   ```Shared DFS for undirected cycle detection (a self-loop is counted as a cycle).
 
-Returns true when the adjacency `adj` contains a cycle.
+Returns true if the adjacency `adj` contains a cycle.
 ```
   [nodes :array adj :function] :boolean
    (var found false)
@@ -31,7 +31,7 @@ Returns true when the adjacency `adj` contains a cycle.
 
 
 (define graph-has-cycle?
-  "True when the graph contains a cycle. Uses DFS back-edge detection."
+  "True if the graph contains a cycle. Uses DFS back-edge detection."
   [g :graph] :boolean
    (undirected-cycle-present?
     (graph-nodes g) (fn [n] (graph-neighbours g n))))
@@ -120,9 +120,8 @@ Returns 0 if k is below 3 or exceeds the node count.
          (walk si @[(verts si)] in-path 1))
        cycount)))
 
-
 (deftfn- directed-cycle-present?
-  ```Returns true when the directed adjacency `out` (node -> {neighbour -> w})
+  ```True if the directed adjacency `out` (node -> {neighbour -> w})
 contains a directed cycle. Uses WHITE/GRAY/BLACK DFS colouring.```
   [nodes :array out :table] :boolean
    (var found false)
@@ -141,7 +140,6 @@ contains a directed cycle. Uses WHITE/GRAY/BLACK DFS colouring.```
       (when (and (not found) (= (in color node) :white))
         (dfs node))))
   found)
-
 
 (define directed-has-cycle?
  "True when a directed graph contains a directed cycle."
@@ -166,7 +164,6 @@ contains a directed cycle. Uses WHITE/GRAY/BLACK DFS colouring.```
       (when (not= c 0) (set out (< c 0)))))
   (if (nil? out) (< (length a) (length b)) out))
 
-
 (deftfn- rotate-min
   "Lexicographically-minimal rotation of a cycle (canonical form)."
   [c :array] :array
@@ -178,14 +175,12 @@ contains a directed cycle. Uses WHITE/GRAY/BLACK DFS colouring.```
     (when (lex-less? r best) (set best r)))
   best)
 
-
 (deftfn- path-key
   "Injection-safe canonical key for a node sequence `path`."
   [path :array]
    (var acc true)
   (each n (reverse path) (set acc (struct n acc)))
   acc)
-
 
 (deftfn- johnson-unblock
   "Unblock `u` during Johnson's enumeration (mutates blocked/b-links)."
@@ -196,7 +191,6 @@ contains a directed cycle. Uses WHITE/GRAY/BLACK DFS colouring.```
       (put b-links v (filter (fn [x] (not= x v)) (in b-links v)))
       (johnson-unblock v blocked b-links)))
   (put b-links u @[]))
-
 
 (deftfn- johnson-circuit
   ```Core circuit search step of Johnson's algorithm (mutates stack/cycles).```
@@ -217,7 +211,6 @@ contains a directed cycle. Uses WHITE/GRAY/BLACK DFS colouring.```
       (array/push (in b-links w) v)))
   (array/pop stack)
   (when found (johnson-unblock v blocked b-links)))
-
 
 (define multidigraph-simple-cycles
   ```Find all simple cycles using simplified Johnson's algorithm.

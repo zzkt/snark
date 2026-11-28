@@ -80,7 +80,8 @@
     rank))
 
 (deftfn- shared-placement
-  "For each shared (degree >= 4) place, the node whose rank is closest to the median rank of its neighbours."
+  "For each shared (degree >= 4) place, the node whose rank is closest
+ to the median rank of its neighbours."
   [pn :petri-net arcs :array deg :table rank :table] :table
   (let [same @{}
         allnodes (array ;(pn :places))]
@@ -141,8 +142,8 @@ below (row -1) a shared place's row 0."
   ```Layout annotations for dot and tikz.
 
 - `:free` holds arcs that must not constrain ranking
-- `:same` maps each such shared place to the node whose rank is closest to the
-        median rank of its neighbours
+- `:same` maps each such shared place to the node whose rank is closest to
+          the median rank of its neighbours
 - `:row` assigns a vertical row index to every node.
 ```
   [pn :petri-net] :table

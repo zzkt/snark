@@ -17,7 +17,7 @@
  ``` Undirected multigraph.
 - adjacency list maps node → {neighbour → count}
 - `nodes` is the ordered array of node labels
-- `node-data` maps each node label to that node's data.
+- `node-data` maps each node label to the node's data.
 ```
   (field adj :table @{})
   (field nodes :array @[])
@@ -134,15 +134,16 @@
   [g :multigraph] :number
   (pr-density g))
 
-
 # ==============================================================================
 #  Multidigraph — Directed multigraph with self loops
 # ==============================================================================
 
 (deftrecord :multidigraph
-  "Directed multigraph. out/in edges map node → {target/source → count}.
-   `nodes` is the ordered array of node labels; `node-data` maps each
-   node label to that node's data (linked by label, not by index)."
+  ```Directed multigraph.
+ - out/in edges map node → {target/source → count}.
+ - `nodes` is the ordered array of node labels
+ - `node-data` maps each  node label to the node's data.
+```
   (field out :table @{})
   (field in :table @{})
   (field nodes :array @[])
@@ -150,7 +151,6 @@
   (field edge-data :table @{})
   (field node-count :number 0)
   (field edge-count :number 0))
-
 
 (define multidigraph-add-node
   "Add a node to a directed multigraph."
@@ -322,7 +322,7 @@
 
 (define multidigraph-topo-sort
   "Topological sort using Kahn's algorithm. Only works for DAGs.
-   Returns nil if a cycle exists."
+ Returns nil if a cycle exists."
   [g :multidigraph] [:or :array :nil]
   (let [in-deg @{}
         result @[]
@@ -346,8 +346,8 @@
       result)))
 
 (define multigraph-edge-data
-  "Data associated with the edge a->b, or nil. Undirected lookups are
-  order-insensitive."
+  "Returns data associated with the edge a->b, or nil.
+ Undirected lookups are order-insensitive."
   [g :multigraph a :node-label b :node-label] :dynamic
   (pr-edge-data g false a b))
 
@@ -358,43 +358,43 @@
   (pr-set-edge-data g false a b data))
 
 (define multigraph-edge-data-has?
-  "True when data has been stored for the edge a->b."
+  "True if data has been stored for the edge a->b in graph `g`."
   [g :multigraph a :node-label b :node-label] :boolean
   (pr-edge-data-has? g false a b))
 
 (define multigraph-remove-edge-data
-  "Drop any data stored for the edge a->b."
+  "Drop any data stored for the edge a->b in graph `g`."
   [g :multigraph a :node-label b :node-label] :multigraph
   (pr-remove-edge-data g false a b))
 
 (define multigraph-edge-data-table
-  "The whole edge-data store, keyed by (tuple source target)."
+  "The complete edge-data store of graph `g`, keyed by (tuple source target)."
   [g :multigraph] :table
   (pr-edge-data-table g))
 
 (define multidigraph-edge-data
-  "Data associated with the edge u->v, or nil. Undirected lookups are
-  order-insensitive."
+  "Data associated with the edge u->v, or nil.
+Undirected lookups are order-insensitive."
   [g :multidigraph a :node-label b :node-label] :dynamic
   (pr-edge-data g true a b))
 
 (define multidigraph-set-edge-data
   "Associate data with the edge u->v. The edge is not created if absent.
-  Returns the graph."
+ Returns the graph."
   [g :multidigraph a :node-label b :node-label data :dynamic] :multidigraph
   (pr-set-edge-data g true a b data))
 
 (define multidigraph-edge-data-has?
-  "True when data has been stored for the edge u->v."
+  "True if data has been stored for the edge u->v in graph `g`."
   [g :multidigraph a :node-label b :node-label] :boolean
   (pr-edge-data-has? g true a b))
 
 (define multidigraph-remove-edge-data
-  "Drop any data stored for the edge u->v."
+  "Drop any data stored for the edge u->v in graph `g`."
   [g :multidigraph a :node-label b :node-label] :multidigraph
   (pr-remove-edge-data g true a b))
 
 (define multidigraph-edge-data-table
-  "The whole edge-data store, keyed by (tuple source target)."
+  "The complete edge-data store of graph `g`, keyed by (tuple source target)."
   [g :multidigraph] :table
   (pr-edge-data-table g))

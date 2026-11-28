@@ -282,8 +282,8 @@ By Vizing's theorem, every simple graph has χ′(G) ∈ {Δ, Δ+1}, where Δ is
 maximum degree. The search finds a proper edge colouring with exactly χ′ colours
 by exhaustive search over the line graph, then classifies into 2 classes.
 
-- class 1: a Δ-colouring exists (χ′ = Δ)
-- class 2: only a Δ+1-colouring exists (χ′ = Δ + 1)
+ - class 1: a Δ-colouring exists (χ′ = Δ)
+ - class 2: only a Δ+1-colouring exists (χ′ = Δ + 1)
 
 Exact but exponential in the worst case (χ′ is NP-hard to decide in general).
 

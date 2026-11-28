@@ -24,8 +24,8 @@
 # ==============================================================================
 
 (defn- kasai-lcp
-  ```LCP array where lcp[i] is the length of the longest common prefix of suffixes
-sa[i] and sa[i+1], for i in [0, n-2). Linear-time Kasai.```
+  ```LCP array where lcp[i] is the length of the longest common prefix of
+suffixes sa[i] and sa[i+1], for i in [0, n-2). Linear-time Kasai.```
   [text sa]
   (let [n (length sa)
         rank (array/new-filled n 0)]
@@ -45,8 +45,7 @@ sa[i] and sa[i+1], for i in [0, n-2). Linear-time Kasai.```
     lcp))
 
 
-# Block width for the range-minimum structure
-(def rmq-block 32)
+(def rmq-block 32) # Block width for the range-minimum structure
 
 (defn- build-rmq
   ```Range-minimum structure over `lcp` to find min over lcp[lo..hi].
@@ -135,9 +134,9 @@ Returns min of lcp[lo..hi], or 0 when the range is empty.```
 # ==============================================================================
 #  Balanced-topology (DFUDS)
 #
-#  DFUDS visit nodes in preorder, for a node with n children emit n '(' then
-#  one ')'. Each node's position and degree is kept to support navigation
-#  without using an explicit tree.
+#   DFUDS visit nodes in preorder, for a node with n children emit n '(' then
+#   one ')'. Each node's position and degree is kept to support navigation
+#   without using an explicit tree.
 # ==============================================================================
 
 (defn- build-bp

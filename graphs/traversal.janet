@@ -58,7 +58,6 @@ Returns nodes in BFS order.
             (array/push queue neighbour)))))
     result))
 
-
 (define graph-traverse-dfs
   "Generic DFS from `start`, using a neighbour-fn (fn [g node]) → [neighbours].
 Returns nodes in DFS order."
@@ -83,13 +82,13 @@ Returns nodes in DFS order."
 
 (define graph-bfs
   "BFS on any supported graph type from start (follows outgoing/undirected edges).
-Returns nodes in BFS order."
+ Returns nodes in BFS order."
   [g :any-graph start :dynamic] :array
   (graph-traverse-bfs g start (graph-neighbours-fn g)))
 
 (define graph-dfs
   "DFS on any supported graph type from start (follows outgoing/undirected edges).
-Returns nodes in DFS order."
+ Returns nodes in DFS order."
   [g :any-graph start :dynamic] :array
   (graph-traverse-dfs g start (graph-neighbours-fn g)))
 
@@ -138,24 +137,24 @@ Returns nodes in DFS order."
 (define dfs-all
   "Full DFS traversal visiting all nodes in graph `g`."
   [g :any-graph] :array
-  (def nodes (nodes g))
-  (def visited @{})
-  (def result @[])
-  (def nf (graph-neighbours-fn g))
-  (each node nodes
-    (when (nil? (in visited node))
-      (put visited node true)
-      (array/push result node)
-      (var stack @[node])
-      (while (> (length stack) 0)
-        (let [cur (last stack)]
-          (array/pop stack)
-          (each neighbour (nf g cur)
-            (when (nil? (in visited neighbour))
-              (put visited neighbour true)
-              (array/push result neighbour)
-              (array/push stack neighbour)))))))
-  result)
+   (let [nodes (nodes g)
+         visited @{}
+         result @[]
+         nf (graph-neighbours-fn g)]
+     (each node nodes
+       (when (nil? (in visited node))
+         (put visited node true)
+         (array/push result node)
+         (var stack @[node])
+         (while (> (length stack) 0)
+           (let [cur (last stack)]
+             (array/pop stack)
+             (each neighbour (nf g cur)
+               (when (nil? (in visited neighbour))
+                 (put visited neighbour true)
+                 (array/push result neighbour)
+                 (array/push stack neighbour)))))))
+     result))
 
 
 # ==============================================================================

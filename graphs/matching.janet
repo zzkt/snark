@@ -23,7 +23,7 @@
   used)
 
 (define is-matching?
-  "True when an array of [u v] edge pairs has no two edges that share an endpoint."
+  "True if an array of [u v] edge pairs has no two edges that share an endpoint."
   [g :any-graph edges :array] :boolean
   (def used @{})
   (var ok true)
@@ -40,7 +40,7 @@
 
 
 (define is-maximal-matching?
-  "True when the matching cannot be extended by any unused edge."
+  "True if the matching can't be extended by any unused edge."
   [g :any-graph edges :array] :boolean
   (if (not (is-matching? g edges))
     false
@@ -56,9 +56,8 @@
               (set extendable true)))))
       (not extendable))))
 
-
 (define is-perfect-matching?
-  ```True when every vertex of the graph is an endpoint of the matching.
+  ```True if every vertex of the graph is an endpoint of the matching.
 Requires an even number of vertices.```
   [g :any-graph edges :array] :boolean
   (if (not (is-matching? g edges))
@@ -96,7 +95,7 @@ Scans vertices, matching each free vertex with the first free neighbour.
 # ==============================================================================
 
 (defn- bron-kerbosch
-  ```Bron-Kerbosch search.
+  ```Bron-Kerbosch search on graph `g`.
 
  `r` is the current clique
  `p` is a candidate table
@@ -163,7 +162,7 @@ Returns an array of arrays of node labels.
 
 
 (define find-all-cliques
-   ```Find all cliques of a graph.
+   ```Find all cliques of a graph `g`.
 
 Finds all cliques (not just maximal), including empty set and all singletons.
 
@@ -187,7 +186,6 @@ Returns an array of arrays of node labels.
           (array/pop cur)))
       (enum-subs 0 @[]))
     allc))
-
 
 (define node-clique-number
   "Size of the largest clique containing vertex `u`."
@@ -276,7 +274,7 @@ i.e. |x| = |y| and has a matching covering all vertices of both sides."
 
 
 (define satisfies-hall-condition?
-  ```True when the Hall condition holds.
+  ```True when the Hall condition holds for graph `g`.
 
 For the bipartite graph with sides x and y, for every subset A of x,
 |N(A)| ≥ |A|, where N(A) is the set of neighbours of A lying in y.
@@ -496,8 +494,7 @@ every vertex appears exactly once.
 
 
 (define is-perfect-matching-graph?
-  ```True when the graph `g` admits a perfect matching.
-```
+  ```True if the graph `g` admits a perfect matching.```
   [g :any-graph] :boolean
   (def ns (nodes g))
   (and (= 0 (mod (length ns) 2)) # odd vertex counts are never perfect

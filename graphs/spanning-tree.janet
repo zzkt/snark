@@ -1,6 +1,6 @@
 # -*- mode: janet; -*-
 # graphs/spanning-tree: spanning-tree, Laplacian, matrix determinant, and
-# Eulerian-circuit counts (Matrix-Tree & BEST theorems).
+#                       Eulerian-circuit counts (Matrix-Tree & BEST theorems).
 
 (import deft :prefix "")
 (import ./types :prefix "")
@@ -19,8 +19,7 @@
 
 (defn- copy-matrix
   "Deep copy of a matrix (array of rows)."
-  [m]
-  (map (fn [row] (array/slice row)) m))
+  [m] (map (fn [row] (array/slice row)) m))
 
 
 # =============================================================================
@@ -78,7 +77,7 @@ The entry (i, j) is -w(i,j) for i ≠ j where w is the edge count for undirected
 graphs, the arc weight for digraphs, and arc multiplicity for multidigraphs.
 Self-loops are excluded.
 
-Returns array or rows.
+ Returns array or rows.
 ```
   [g :any-graph] :array
   (def ns (nodes g))
@@ -99,10 +98,6 @@ Returns array or rows.
   rows)
 
 
-# =============================================================================
-#  Other helpers
-# =============================================================================
-
 (defn- cofactor-removed
   "Reduced Laplacian of graph `g` with row and column of the r-th node removed."
   [g r]
@@ -111,6 +106,10 @@ Returns array or rows.
   (seq [i :range [0 n] :when (not= i r)]
     (seq [j :range [0 n] :when (not= j r)]
       (get-in L [i j]))))
+
+# =============================================================================
+#  In/out multiplicity
+# =============================================================================
 
 (defn- out-multiplicity
   "Total number of arcs leaving `u` (counting multiplicity)."
@@ -127,7 +126,6 @@ Returns array or rows.
     (fn [untagged]
       (sum (seq [[_ tbl] :pairs (untagged :adj) :when (get tbl u)] 1)))))
 
-
 # =============================================================================
 #  Counting spanning trees
 # =============================================================================
@@ -141,15 +139,16 @@ spanning trees. An empty graph has no spanning tree, and a single vertex has 1.
 Directed graphs are not supported (use `graph-laplacian` for directed graphs).
 ```
   [g :any-graph] :number
+   (typecase-strict g
+    :graph true
+    :multigraph true
+    :weighted-graph true
+    :tree true
+    (fn [_] (error "count-spanning-trees requires an undirected graph type")))
   (var n (length (nodes g)))
   (when (>= n 2)
     (set n (matrix-determinant (cofactor-removed g 0))))
-  (typecase-strict g
-    :graph n
-    :multigraph n
-    :weighted-graph n
-    :tree n
-    (fn [_] (error "count-spanning-trees requires an undirected graph type"))))
+  n)
 
 
 # =============================================================================
@@ -189,7 +188,7 @@ Directed graphs are not supported (use `graph-laplacian` for directed graphs).
   ```Number of Eulerian circuits of a balanced digraph `g` via the BEST theorem.
 
 Returns nil if the digraph is not balanced, 0 if it has no arcs.```
-  [g :any-graph] (or :number :nil)
+  [g :any-graph] :number-or-nil
   (typecase-strict g
     :multidigraph (count-eulerian-multiplicity g)
     :digraph      (count-eulerian-multiplicity g)

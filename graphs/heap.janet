@@ -53,7 +53,6 @@
     (++ i))
   ok)
 
-
 (deftrecord :binary-min-heap
   (optional data :array @[])
   (optional compare :function _default-cmp)

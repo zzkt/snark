@@ -20,16 +20,16 @@
 (defn- ukkonen-build
   ```Build the suffix tree of `text` using Ukkonen's algorithm.
 
-Nodes are stored in parallel arrays (one per field)
+ Nodes are stored in parallel arrays (one per field)
    L array of :l (half-open [l, r) start; leaves keep l)
    R array of :r (leaves use r = (length text) sentinel)
    P array of :par (root's parent is -1)
    link array of :link (root's link is -1)
    next array of :next (per-node map byte -> child node id)
 
-Node 0 is the root, and node i is the i-th slot of every array.
+ Node 0 is the root, and node i is the i-th slot of every array.
 
-Returns an array of edge records {:parent p :child c :label s}
+ Returns an array of edges {:parent p :child c :label s}
 ```
   [text]
   (let [n (length text)
@@ -92,7 +92,8 @@ Returns an array of edge records {:parent p :child c :label s}
           (let [pv (get P v)
                 to (get-link pv)
                 extra (if (= pv root) 1 0)
-                res (split (go @[to (node-len to)] (+ (get L v) extra) (get R v)))]
+                res (split (go @[to (node-len to)]
+                               (+ (get L v) extra) (get R v)))]
             (put link v res)
             res))))
     (defn tree-extend [pos pv ppos]
@@ -102,7 +103,9 @@ Returns an array of edge records {:parent p :child c :label s}
       (while (not done)
         (let [nptr (go @[pv2 ppos2] pos (+ pos 1))]
           (if (not= (get nptr 0) -1)
-            (do (set pv2 (get nptr 0)) (set ppos2 (get nptr 1)) (set done true))
+            (do (set pv2 (get nptr 0))
+                (set ppos2 (get nptr 1))
+                (set done true))
             (let [mid (split @[pv2 ppos2])
                   leaf (mk pos n mid)]
               (put (node-next mid) (get text pos) leaf)
@@ -138,15 +141,15 @@ One pass over the edge array to bucket edges by parent, then one sort per node.`
         (put adj p @[e])))
     (each p (keys adj)
       (put adj p
-        (sort (get adj p)
-              (fn [a b] (< (get txt (get a :l)) (get txt (get b :l)))))))
+           (sort (get adj p)
+                 (fn [a b] (< (get txt (get a :l))
+                              (get txt (get b :l)))))))
     adj))
 
 (defn- tree-adj
   ```The precomputed adjacency from `tree`.
 Assuming no changes, queries can use this rather than rescanning the record.```
-  [tree]
-  (get tree :adj))
+  [tree] (get tree :adj))
 
 (defn- ensure-sentinel
   ```Return `text` with a terminator appended, unless it already ends in one.
@@ -198,12 +201,10 @@ the first byte not present in the text is used.
         edges (ukkonen-build ttext)]
     {:text ttext :edges edges :adj (build-adj {:text ttext :edges edges})}))
 
-
 (defn edge-label
   "Return the label of edge `e` in `tree`."
   [tree e]
   (string/slice (get tree :text) (get e :l) (get e :r)))
-
 
 (defn suffix-tree-edge-labels
   ```Return an array of edge labels of the suffix tree of `text`.
@@ -307,8 +308,7 @@ text of `tree`, or an empty array if the pattern is not found.```
   (def m (length pattern))
   (if (= m 0)
     (range (length text))
-    (do
-      (def adj (tree-adj tree))
+    (let [adj (tree-adj tree)]
       (var node 0)
       (var node-depth 0)
       (var i 0)
@@ -319,10 +319,9 @@ text of `tree`, or an empty array if the pattern is not found.```
                 (or (get adj node) @[])))
         (if (nil? edge)
           (set ok false)
-          (do
-            (def l0 (get edge :l))
-            (def r0 (get edge :r))
-            (def LM (- r0 l0))
+          (let [l0 (get edge :l)
+                r0 (get edge :r)
+                LM (- r0 l0)]
             (var k 0)
             (while (and (< k LM) (< (+ i k) m)
                         (= (get text (+ l0 k)) (get pattern (+ i k))))

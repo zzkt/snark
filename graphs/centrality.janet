@@ -232,30 +232,30 @@ Writes into scratch and returns nil. Caller can read computed `dist`, `pred`,
   "Single Brandes dependency-accumulation pass from source `s` using scratch."
   [g sc s f]
   (brandes-bfs g sc s)
-  (def nodes (get sc :nodes))
-  (def idx (get sc :idx))
-  (def pred (get sc :pred))
-  (def sigma (get sc :sigma))
-  (def delta (get sc :delta))
-  (def stack (get sc :stack))
-  (def touched (get sc :touched))
-  (each i touched (put delta i 0.0))
-  (var k (- (length stack) 1))
-  (while (>= k 0)
-    (def w (get stack k))
-    (set k (- k 1))
-    (def pw (pred w))
-    (when pw
-      (def dw (delta w))
-      (def sw (sigma w))
-      (each v pw
-        (+= (delta v) (* (/ (sigma v) sw) (+ 1 dw)))))
-    (unless (= w (idx s))
-      (f (nodes w) (delta w))))
-  (each i touched
-    (put (get sc :dist) i -1)
-    (put (get sc :sigma) i 0)
-    (when (pred i) (array/clear (pred i)))))
+  (let [nodes (get sc :nodes)
+        idx (get sc :idx)
+        pred (get sc :pred)
+        sigma (get sc :sigma)
+        delta (get sc :delta)
+        stack (get sc :stack)
+        touched (get sc :touched)]
+    (each i touched (put delta i 0.0))
+    (var k (- (length stack) 1))
+    (while (>= k 0)
+      (def w (get stack k))
+      (set k (- k 1))
+      (def pw (pred w))
+      (when pw
+        (def dw (delta w))
+        (def sw (sigma w))
+        (each v pw
+          (+= (delta v) (* (/ (sigma v) sw) (+ 1 dw)))))
+      (unless (= w (idx s))
+        (f (nodes w) (delta w))))
+    (each i touched
+      (put (get sc :dist) i -1)
+      (put (get sc :sigma) i 0)
+      (when (pred i) (array/clear (pred i))))))
 
 
 (define betweenness-centrality
@@ -264,18 +264,18 @@ Writes into scratch and returns nil. Caller can read computed `dist`, `pred`,
 Returns {node: betweenness-centrality}
 ```
   [g :any-graph] :table
-  (def nodes (nodes g))
-  (def n (length nodes))
-  (def sc (brandes-shared g))
-  (def cb @{})
-  (each v nodes (put cb v 0.0))
-  (each s nodes
-    (brandes-accumulate g sc s
-      (fn [w dw] (put cb w (+ (get cb w) dw)))))
-  (when (>= n 3)
-    (def norm (/ 1.0 (* (- n 1) (- n 2))))
-    (each v nodes (put cb v (* (get cb v) norm))))
-  cb)
+   (let [nodes (nodes g)
+         n (length nodes)
+         sc (brandes-shared g)
+         cb @{}]
+     (each v nodes (put cb v 0.0))
+     (each s nodes
+       (brandes-accumulate g sc s
+                           (fn [w dw] (put cb w (+ (get cb w) dw)))))
+     (when (>= n 3)
+       (def norm (/ 1.0 (* (- n 1) (- n 2))))
+       (each v nodes (put cb v (* (get cb v) norm))))
+     cb))
 
 
 (define adjacency-matvec

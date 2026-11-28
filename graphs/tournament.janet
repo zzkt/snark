@@ -28,8 +28,8 @@
 (define is-tournament?
   ```True when the graph `g` is a tournament.
 
-Every unordered pair of distinct vertices is joined by exactly one arc, a
-loopless tournament on n vertices has n(n-1)/2 arcs.
+Every unordered pair of distinct vertices is joined by exactly one arc,
+a loopless tournament on n vertices has n(n-1)/2 arcs.
 ```
   [g :digraph] :boolean
   (def ns (nodes g))
@@ -53,7 +53,7 @@ the i-th to the j-th node of graph `g` and 0 on the diagonal."
       (if (and (not= u v) (has-edge? g u v)) 1 0))))
 
 (define tournament-score-sequence
-  "Out-degrees of a tournament sorted into non-decreasing order."
+  "Out-degrees of a tournament sorted in non-decreasing order."
   [g :digraph] :array
   (sort (seq [u :in (nodes g)] (length (neighbours g u)))))
 

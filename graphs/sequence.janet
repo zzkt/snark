@@ -1,7 +1,7 @@
 # -*- mode: janet; -*-
 # graphs/sequence: degree sequence realisability tests
 
-#  Decides whether a degree sequence (or pair of sequences for digraphs)
+#  Test to determine if a degree sequence (or pair of sequences for digraphs)
 #  can be realized as a simple graph, multigraph, pseudograph, or digraph.
 
 (import deft :prefix "")
@@ -17,12 +17,12 @@
 
 
 # ==============================================================================
-#  Tests for a single undirected degree sequence
+# Tests for a single undirected degree sequence (Havel-Hakimi and Erdős-Gallai)
 # ==============================================================================
 
 (define is-valid-havel-hakimi?
    ```Return true if `sequence` can be realized as a simple undirected graph.
-Uses the Havel-Hakimi algorithm.```
+ Uses the Havel-Hakimi algorithm.```
   [sequence] :boolean
   (def ds (sorted-desc sequence))
   (if (empty? ds)
@@ -33,12 +33,10 @@ Uses the Havel-Hakimi algorithm.```
       (defn step [deg]
         (if (empty? deg)
           true
-          (do
-            (def d (deg 0))
+          (let [d (deg 0)]
             (if (> d (length (array/slice deg 1)))
               false
-              (do
-                (def rest-arr (array/slice deg 1))
+              (let [rest-arr (array/slice deg 1)]
                 (for i 0 d
                   (def idx (min i (- (length rest-arr) 1)))
                   (if (<= (rest-arr idx) 0)
@@ -64,8 +62,7 @@ must not exceed k(k-1) + sum_{i>k} min(d_i, k), and the total must be even.
       (= n 0) true
       (not (nonneg? d)) false
       (odd? total) false
-      (do
-        (def prefix (array/new (+ n 1)))
+      (let [prefix (array/new (+ n 1))]
         (put prefix 0 0)
         (for i 0 n
           (put prefix (+ i 1) (+ (prefix i) (d i))))
@@ -97,8 +94,8 @@ Loops and multi-edges allowed. Requires non-negative terms and even total degree
 
 (define is-multigraphical?
   ```Return true if some multigraph realizes the `sequence`.
-No loops, parallel edges allowed. Requires non-negativity, even sum, and that no
-degree exceeds the sum of the others.```
+No loops, parallel edges allowed. Requires non-negativity, even sum, and that
+no degree exceeds the sum of the others.```
   [sequence] :boolean
   (if (empty? sequence)
     true
@@ -114,27 +111,30 @@ degree exceeds the sum of the others.```
 # ==============================================================================
 
 (define is-digraphical?
-  ```True when the pair of sequences can be realized as a simple directed graph.
-Uses the Fulkerson-Chen-Anstee criterion.```
+  ```True if the pair of sequences can be realized as a simple directed graph.
+ Uses the Fulkerson-Chen-Anstee criterion.```
   [out-seq in-seq] :boolean
-  (def n (length out-seq))
+   (def n (length out-seq))
   (if (not= n (length in-seq))
     false
-    (do
-      (def p2 (seq [i :in (range n)] @[(out-seq i) (in-seq i)]))
+    (let [p2 (seq [i :in (range n)] @[(out-seq i) (in-seq i)])]
       (sort p2 (fn [p q] (> (in p 0) (in q 0))))
       (def a (seq [p :in p2] (in p 0)))
       (def b (seq [p :in p2] (in p 1)))
       # both must be non-negative and total out-degree must equal total in-degree
-      (if (or (not (nonneg? a)) (not (nonneg? b)) (not= (sum-seq a) (sum-seq b)))
+      (if (or (not (nonneg? a))
+              (not (nonneg? b))
+              (not= (sum-seq a) (sum-seq b)))
         false
-        (do
-          (var k 1)
-          (var ok true)
-          (while (and ok (< k (+ n 1)))
-            (def lhs (sum-seq (array/slice a 0 k)))
-            (def rhs (+ (sum-seq (seq [i :in (range 0 k)] (min (b i) (- k 1))))
-                        (sum-seq (seq [i :in (range k n)] (min (b i) k)))))
-            (when (> lhs rhs) (set ok false))
-            (++ k))
-          ok)))))
+        (lett [k :integer 1
+               ok :boolean true]
+              (while (and ok (< k (+ n 1)))
+                (def lhs (sum-seq (array/slice a 0 k)))
+                (def rhs (+ (sum-seq (seq [i :in (range 0 k)]
+                                          (min (b i) (- k 1))))
+                            (sum-seq (seq [i :in (range k n)]
+                                          (min (b i) k)))))
+                (when (> lhs rhs)
+                  (set ok false))
+                (++ k))
+              ok)))))

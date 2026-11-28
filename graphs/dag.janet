@@ -79,13 +79,12 @@ Returns an array of arrays, or nil if the graph contains a cycle.
 # ==============================================================================
 
 (define is-acyclic?
-  ```True when the graph `g` is a directed acyclic graph. False for cyclic graphs.```
+  ```True if graph `g` is a directed acyclic graph. False for cyclic graphs.```
   [g :directed] :boolean
   (not (nil? (topological-sort g))))
 
-
 (define is-aperiodic?
- ```True when the graph is aperiodic.
+ ```True if the graph `g` is aperiodic.
 A self-loop is aperiodic. The empty graph is treated as aperiodic.```
   [g :directed] :boolean
   (if (= (length (nodes g)) 0)
@@ -168,7 +167,6 @@ Return reachability matrix {u {v true}}
   (each n nodes
     (put result n (reachable-set next-table n true)))
   result)
-
 
 (define transitive-reduction
  ```Transitive reduction of a DAG `g`.
@@ -255,7 +253,6 @@ Returns path length, or 0 for a single-node or empty graph, -1 if cyclic.
           (reverse path))))))
 
 
-
 # ==============================================================================
 #  Antichains
 # ==============================================================================
@@ -266,7 +263,6 @@ Returns path length, or 0 for a single-node or empty graph, -1 if cyclic.
   (if (= a b)
     false
     (or (get (in reach a) b) (get (in reach b) a))))
-
 
 (define antichains
  ```Return an array of all antichains of the DAG `g`.
@@ -349,10 +345,8 @@ Includes the empty set and all singletons.
       (def in-adj (get incoming (a 1) @{}))
       (put in-adj i true)
       (put incoming (a 1) in-adj))
-
     (def node-order (canonical-nodes (keys nodes)))
     (def non-cycle @{})
-
     (defn prune-node
       "Flag a removed node's arcs as non-cycle and drop it."
       [n]
@@ -379,7 +373,6 @@ Includes the empty set and all singletons.
       (put nodes n nil)
       (put incoming n nil)
       (put outgoing n nil))
-
     # Repeatedly strip sinks then sources; whatever survives is on a cycle..
     (while (pos? (alive-count nodes))
       (var found true)
@@ -422,19 +415,17 @@ Includes the empty set and all singletons.
           (put (get incoming max-node) arc-id nil)
           (put (get outgoing (a 0)) arc-id nil))
         (prune-node max-node)))
-
     (def result @{})
     (each [i _] (pairs arcs)
       (unless (get non-cycle i)
         (put result i true)))
     result))
 
-
 (define dagify
   ```Turn any graph into a simple DAG, as an array of arcs.
 
-The result has no self-loops, no parallel arcs and no directed cycles, and is
-deterministic for a given graph.
+The result has no self-loops, no parallel arcs and no directed cycles.
+Deterministic for a given graph.
 
 Returns an array of {:id int :from node :to node :weight int} arcs.
 ```
@@ -470,7 +461,6 @@ Returns an array of {:id int :from node :to node :weight int} arcs.
       (array/push result a)))
   result)
 
-
 (define feedback-arc-set
   ```The feedback arc set of a directed graph (via Eades' heuristic).
 
@@ -501,7 +491,7 @@ that reversing those edge makes the graph acyclic.
     result))
 
 (define v-structures
-  ```Return the array of v-structures.
+  ```Return the array of v-structures of graph `g`.
 
 v-structures are triples [a b c] with directed edges a->b and c->b (b a collider)
 and no edge between a and c.

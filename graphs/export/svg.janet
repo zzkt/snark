@@ -90,12 +90,8 @@ The svg canvas must be resized to these dimensions to avoid cliping.
   ```Nodes sharing a position with another node, or nil.
 
 A layout can fail visually when two nodes are placed extremely close.
-Any renderer that positions nodes could draw them overlaping, so an explicit
-check may be required for detecting nodes that share positions.
-
-The graphviz render doesn't always reduce overlap, layout-spectral reports it
-itself as :degeneracy. The check is primarily intended to refuse a position
-that a renderer can't reasonably represent.
+The check is primarily intended to refuse a position that a renderer can't
+reasonably represent.
 ```
   [pos]
   (let [seen @{}
@@ -301,7 +297,7 @@ unless the attribute is already set.```
 Uses sampling rather than an exhaustive comparison for efficiency. Mean is used
 rather than the min or max to avoid one coincident pair determining the scale.
 
-Returns nil for fewer than two points.
+ Returns nil for fewer than two points.
 ```
   [pos]
   (def pts @[])
@@ -430,7 +426,7 @@ in-process, with positions pinned and rendered via dot's '-n2 no-layout' mode.
  and, for library layouts, the layout's own &keys (:iterations :width
  :height ...).
 
-Returns the SVG content as a string.
+ Returns the SVG content as a string.
 ```
   [g :weighted & graph-keys] :string
   (let [opts (table ;graph-keys)

@@ -54,6 +54,9 @@
     @{:parent parent :rank rank :ancestor ancestor :color color
       :query-map query-map :result result}))
 
+# ==============================================================================
+#  Tarjan offline LCA (recursive)
+# ==============================================================================
 
 (define tarjan-lca
   ```Tarjan's offline LCA algorithm.
@@ -89,11 +92,15 @@ Returns {[u v]: ancestor} for each query pair.
     result))
 
 
+# ==============================================================================
+#  Tarjan offline LCA (iterative)
+# ==============================================================================
+
 (define tarjan-lca-iterative
-  ```Tarjan's offline LCA algorithm with an explicit-stack.
+  ```Tarjan's offline LCA algorithm with an explicit stack.
 
 Identical to `tarjan-lca` except the dfs is unfolded into a explicit stack,
-so nesting is bounded by the graph's vertex count rather than the C stack.
+and nesting is bounded by the graph's vertex count rather than the C stack.
 Safe on arbitrarily deep trees (e.g. a 10^5-level path) where the recursive
 variant can overflow.
 

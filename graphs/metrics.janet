@@ -1,5 +1,5 @@
 # -*- mode: janet; -*-
-# graphs/metrics: Graph density, diameter, eccentricity, and clustering coefficients
+# graphs/metrics: Graph density, diameter, eccentricity, clustering coefficients
 
 (import deft :prefix "")
 (import ./types :prefix "")
@@ -37,10 +37,8 @@ Returns array of {node: distance}.
   dist)
 
 (define all-pairs-distances
-  ```Find istances between every pair of node in graph `g`.
-
-BFS from every node once. Shared by other metrics function via the `*-of-dists`
-helpers to avoid unecessary traversals.
+  ```Find distances between every pair of nodes in graph `g`.
+BFS from every node once.
 
  Returns {u: {v: dist}} reachability matrix.
 ```
@@ -56,7 +54,7 @@ helpers to avoid unecessary traversals.
 #  Scans using a precomputed {u: {v: dist}} matrix.
 #
 #  If several metrics are required, the function `(all-pairs-distances g)` can
-#  be called to construct the matrix once and then reuse it.
+#  be used to construct the matrix once and then reuse it.
 # ==============================================================================
 
 (define eccentricity-of-dists
@@ -89,7 +87,6 @@ Returns table of {u: ecc} with 0 for isolated vertices.```
 #
 #  `all-pairs-distances` constructs a {u: {v: d}} matrix, every `*-of-dists`
 #   walks it again, and rows can be folded one at a time.
-#
 #   The fold keeps at most one row active. Sources are visited as distinct
 #   nodes in first-occurrence order, consistent with the matrix.
 # ==============================================================================
@@ -115,7 +112,7 @@ Returns table of {u: ecc} with 0 for isolated vertices.```
 
 (defn- radius-of-ecc
   ```Minimum eccentricity across all vertices.
-   Returns integer, or nil if no vertex reaches any other.```
+ Returns integer, or nil if no vertex reaches any other.```
   [ecc]
   (var min-ecc math/inf)
   (each [u e] (pairs ecc)
@@ -153,6 +150,9 @@ Returns array of nodes, in `ecc` key order.
     (if (= total-pairs 0) 0.0
       (/ total-dist total-pairs))))
 
+# ==============================================================================
+#  Diameter and radius of distances
+# ==============================================================================
 
 (define diameter-of-dists
   ```Longest shortest path between any two vertices from a dists matrix.
@@ -172,7 +172,6 @@ Returns 0 for empty or single-node matrices, or nil if disconnected.
           (when (> d max-dist) (set max-dist d))
           (set complete false)))))
   (if complete max-dist nil))
-
 
 (define radius-of-dists
   ```Minimum eccentricity across all node using a `dists` matrix.
@@ -206,6 +205,9 @@ Returns a number, or 0.0 for matrices with no reachable pair.
   (if (= total-pairs 0) 0.0
     (/ total-dist total-pairs)))
 
+# ==============================================================================
+#  Graph density
+# ==============================================================================
 
 (define graph-density
  ```Find the density of graph `g`, the ratio of actual edges to possible edges.
@@ -225,6 +227,9 @@ Returns a number in [0, 1]
       (each u nodes (+= deg-sum (length (neighbours g u))))
       (/ deg-sum (* n (- n 1))))))
 
+# ==============================================================================
+#  Graph diameter, centre, and related metrics
+# ==============================================================================
 
 (define graph-diameter
  ```Find the diamter of graph `g`, longest shortest path between any two nodes.
@@ -243,7 +248,6 @@ Returns nil for empty/single-node matrices or a disconnected graph.```
       (each d (values row)
         (when (> d max-dist) (set max-dist d))))
     (if complete max-dist nil)))
-
 
 (define graph-radius
  ```Find the radius of graph `g`, the minimum eccentricity across all nodes.
@@ -274,11 +278,72 @@ Returns  an array of node labels.
   [g :any-graph u :dynamic] :integer-or-nil
   (eccentricity-of-dists (bfs-distances g u) u))
 
+# ==============================================================================
+#  Type-flexible clustering helpers (undirected semantics)
+# ==============================================================================
+
+(defn- _neighbour-sets-via
+  ```Build {node: {neighbour: true}} from `neighbours-of` free of self-loops.```
+  [g neighbours-of]
+  (def sets @{})
+  (each u (nodes g)
+    (def s @{})
+    (each v (neighbours-of u) (put s v true))
+    (put sets u s))
+  sets)
+
+(define undirected-neighbour-sets
+  "Returns table of {node: {neighbour: true}} treating every edge as undirected."
+  [g :any-graph] :table
+  (def nb (make-undirected-neighbours-fn g))
+  (_neighbour-sets-via g (fn [u] (nb g u))))
+
+(define directed-neighbour-sets
+  ```Returns table of {node: {neighbour: true}} over the graph's directed neighbours.
+Self-loops are dropped.```
+  [g :any-graph] :table
+  (_neighbour-sets-via g (fn [u]
+                           (filter (fn [v] (not= v u))
+                                   (neighbours g u)))))
+
+(defn- _count-links
+  ```Ordered pairs of `neighbours` that are adjacent in `sets`.
+Each triangle among the neighbours is counted twice, once per orientation.
+```
+  [sets neighbours]
+  (var n 0)
+  (each a neighbours
+    (def na (get sets a))
+    (each b neighbours
+      (when (and (not= a b) (get na b)) (++ n))))
+  n)
+
+(define transitivity-from-sets
+ ```Find transitivty from {node: {neighbour: true}} sets.
+
+Returns a number in [0, 1].```
+  [sets :table] :number
+  (var triangles 0)
+  (var triples 0)
+  (each [u nu] (pairs sets)
+    (def neighbours (keys nu))
+    (def k (length neighbours))
+    (when (>= k 2)
+      (+= triples (* k (- k 1)))
+      (+= triangles (_count-links sets neighbours))))
+  (if (= triples 0) 0.0
+    (/ triangles triples)))
+
+
+# ==============================================================================
+#  Clustering coefficient
+# ==============================================================================
+
 (define clustering-coefficient
   ```Local clustering coefficient for a node `u` in graph `g`.
 
-Measures how connected a node's neighbours are to each other. For undirected
-graphs, the fraction of pairs of neighbours that are connected.
+Measures how connected a node's neighbours are to each other.
+For undirected graphs, the fraction of pairs of neighbours that are connected.
 Self-loops are ignored on both ends (a node is not its own neighbour).
 
 Returns a number in [0, 1].
@@ -298,7 +363,6 @@ Returns a number in [0, 1].
             (++ connections))))
       (/ connections (* k (- k 1))))))
 
-
 (define average-clustering-coefficient
   ```Find the average local clustering coefficient across all nodes of graph `g`.
 
@@ -310,68 +374,6 @@ Also known as a network's clustering coefficient (Watts-Strogatz).
   (if (= n 0) 0.0
     (/ (sum (seq [u :in nodes] (clustering-coefficient g u))) n)))
 
-
-# ==============================================================================
-#  Type-flexible clustering helpers (undirected semantics)
-# ==============================================================================
-
-(defn- _neighbour-sets-via
-  ```Build {node: {neighbour: true}} from `neighbours-of` free of self-loops.```
-  [g neighbours-of]
-  (def sets @{})
-  (each u (nodes g)
-    (def s @{})
-    (each v (neighbours-of u) (put s v true))
-    (put sets u s))
-  sets)
-
-
-(define undirected-neighbour-sets
-  "Returns table of {node: {neighbour: true}} treating every edge as undirected."
-  [g :any-graph] :table
-  (def nb (make-undirected-neighbours-fn g))
-  (_neighbour-sets-via g (fn [u] (nb g u))))
-
-
-(define directed-neighbour-sets
-  ```Returns table of {node: {neighbour: true}} over the graph's directed neighbours.
-Self-loops are dropped.```
-  [g :any-graph] :table
-  (_neighbour-sets-via g (fn [u]
-                           (filter (fn [v] (not= v u))
-                                   (neighbours g u)))))
-
-
-(defn- _count-links
-  ```Ordered pairs of `neighbours` that are adjacent in `sets`.
-Each triangle among the neighbours is counted twice, once per orientation.
-```
-  [sets neighbours]
-  (var n 0)
-  (each a neighbours
-    (def na (get sets a))
-    (each b neighbours
-      (when (and (not= a b) (get na b)) (++ n))))
-  n)
-
-
-(define transitivity-from-sets
- ```Find transitivty from {node: {neighbour: true}} sets.
-
-Returns a number in [0, 1].```
-  [sets :table] :number
-  (var triangles 0)
-  (var triples 0)
-  (each [u nu] (pairs sets)
-    (def neighbours (keys nu))
-    (def k (length neighbours))
-    (when (>= k 2)
-      (+= triples (* k (- k 1)))
-      (+= triangles (_count-links sets neighbours))))
-  (if (= triples 0) 0.0
-    (/ triangles triples)))
-
-
 (define global-clustering-coefficient
   ```Find global clustering coefficient (transitivity ratio) of graph `g`.
 Computed over the graph's directed neighbours. Self-loops are excluded.
@@ -381,7 +383,6 @@ Returns a number in [0, 1].
   [g :any-graph]  :number
   (transitivity-from-sets (directed-neighbour-sets g)))
 
-
 (define local-clustering
   "Local clustering coefficient of node `u` using precomputed neighbour-sets."
   [u :dynamic sets :table] :number
@@ -389,7 +390,6 @@ Returns a number in [0, 1].
         k (length neighbours)]
     (if (< k 2) 0.0
       (/ (_count-links sets neighbours) (* k (- k 1))))))
-
 
 (define transitivity-undirected
   "Global clustering coefficient (transitivity ratio) treats graph as undirected"
@@ -425,8 +425,8 @@ Returns a number in [0, 1].
 # ==============================================================================
 #  Cycle and independence invariants
 #
-#  Computed from the undirected simple structure of `g`.
-#  Self-loops are dropped and parallel edges collapsed.
+#   Computed from the undirected simple structure of `g`.
+#   Self-loops are dropped and parallel edges collapsed.
 # ==============================================================================
 
 (defn- simple-node-sets
@@ -472,7 +472,6 @@ Returns a number in [0, 1].
         av (_arm-to-ancestor par v lca)]
     (def down (reverse (slice av 0 (dec (length av)))))
     (array ;(array/concat au down))))
-
 
 (defn- girth-cycle
   ```A shortest cycle as an array of node names, or nil if the graph is a forest.
@@ -557,15 +556,14 @@ Returns array of node names, or nil if no cycle exists.```
             (++ total))))))
   (/ total 3))
 
-
 (define cubic?
-  "True when every vertex of `g` has degree 3."
+  "True if the graph `g` is cubic, i.e. every vertex of has degree 3."
   [g :any-graph] :boolean
   (def nodes (nodes g))
   (all (fn [u] (= 3 (length (neighbours g u)))) nodes))
 
 (define bipartite?
-  ```True when graph `g` is bipartite.
+  ```True if graph `g` is bipartite.
 
 A graph is bipartite if nodes can be split into two sets where every edge
 crosses the split. A bipartite graph has no odd cycle, so a two-colouring by
@@ -599,9 +597,9 @@ This is a predicate form. Use `bipartite-sets` to return the two sides.
 (defn- _max-independent-set
   ```Find the non-isolated part of a maximum independent set as an array.
 
-Uses branch and bound over vertices in increasing degree order. Isolated
-vertices are dropped and should be added back by the caller, they are in
-every maximum set and never conflict.
+Uses branch and bound over vertices in increasing degree order.
+Isolated vertices are dropped and should be added back by the caller,
+they are in every maximum set and never conflict.
 
 Exact, but NP-hard in general. Use for small graphs.
 ```
@@ -645,7 +643,6 @@ Exact, but NP-hard in general. Use for small graphs.
     (grow 0)
     (array ;(array/concat iso best-set))))
 
-
 (define maximum-independent-set
   "A maximum independent set as an array of node names."
   [g :any-graph] :array
@@ -669,7 +666,6 @@ Exact, but NP-hard in general. Use for small graphs.
   "Size of a minimum vertex cover, i.e. tau(G) = |V| - alpha(G)."
   [g :any-graph] :integer
   (- (length (nodes g)) (independence-number g)))
-
 
 (defn- _det
   ```Find the determinant of a square numeric array.
@@ -709,15 +705,9 @@ Returns 0 for a singular matrix, destroys `a`.
                 (put (a r) k (- (get (a r) k) (* f (get (a c) k)))))))))))
   (if singular 0.0 det))
 
-
 (define spanning-tree-count
-  ```Number of spanning trees of an undirected graph, via Matrix-Tree theorem.
-
-The count is integral by definition but returned as a number since :integer cast
-rejects anything above 2^31-1. `math/round` is used for an exact count.
-
-e.g. K_{2,28} has 3758096384 spanning trees and J_7 has 3626421435.
-```
+  "Number of spanning trees of an undirected graph, via Matrix-Tree theorem.
+e.g. K_{2,28} has 3758096384 spanning trees and J_7 has 3626421435."
   [g :any-graph] :number
   (let [sets (simple-node-sets g)
         vs (keys sets)
@@ -741,13 +731,14 @@ e.g. K_{2,28} has 3758096384 spanning trees and J_7 has 3626421435.
                   (put (lap j) i -1.0))
                 (< i m) (put (lap i) i (+ 1.0 (get (lap i) i)))
                 (< j m) (put (lap j) j (+ 1.0 (get (lap j) j)))))))
+        # NOTE: count is integral by definition but returned as a number
+        # since :integer cast rejects anything above 2^31-1
         (math/round (math/abs (_det lap)))))))
-
 
 (define toughness
   ```Find toughness of graph `g`.
 
-Toughness is defined as t(G) = min |S| / c(G - S) over vertex cuts S that
+Toughness is defined as t(G) = min |S|/c(G-S) over vertex cuts S that
 disconnect G, where c(H) is the number of components of H.
 Complete graphs have no disconnecting cut and return +inf.
 

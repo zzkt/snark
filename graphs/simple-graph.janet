@@ -1,15 +1,14 @@
 # -*- mode: janet; -*-
 # graphs/simple-graph: undirected simple graph with self loops
 
-# The :graph type based on adjacency-list representation.
-# Self-loops are supported, and contribute +2 to degree.
-
 (import deft :prefix "")
 (import ./record :prefix "pr-")
 
 
 # ==============================================================================
-#  Graph — Undirected graph (with, or without self loops)
+#  Graph
+#   - An undirected graph type using on adjacency-list representation
+#   - Self-loops are supported, and contribute +2 to degree.
 # ==============================================================================
 
 (deftrecord :graph
@@ -29,7 +28,8 @@ label to any data (keyed by node label).
 
 (def _make-graph-raw make-graph)
 
-(defn make-graph
+# NOTE: convert to a guard & unshadow
+(defn make-graph :shadow
   "Construct an undirected graph."
   [& args]
   (def g (apply _make-graph-raw args))
@@ -46,7 +46,6 @@ label to any data (keyed by node label).
 
 (define graph-add-edge
   ```Add an undirected edge between a and b. Self-loops are permitted.
-
 Symmetry is maintained by adding both adj[a][b] and adj[b][a].```
   [g :graph a :node-label b :node-label] :graph
   (graph-add-node g a)
@@ -142,22 +141,21 @@ Undirected lookups are order insensitive."
 
 (define graph-set-edge-data
   "Associate data with the edge a->b. The edge is not created if absent.
-
-  Returns the graph."
+ Returns the graph."
   [g :graph a :node-label b :node-label data :dynamic] :graph
   (pr-set-edge-data g false a b data))
 
 (define graph-edge-data-has?
-  "True when data is available for the edge a->b."
+  "True if data is available for the edge a->b in graph `g`."
   [g :graph a :node-label b :node-label] :boolean
   (pr-edge-data-has? g false a b))
 
 (define graph-remove-edge-data
-  "Remove any data for the edge a->b."
+  "Remove any data for the edge a->b in graph `g`."
   [g :graph a :node-label b :node-label] :graph
   (pr-remove-edge-data g false a b))
 
 (define graph-edge-data-table
-  "The whole edge-data store, keyed by (tuple source target)."
+  "The complete edge-data store, keyed by (tuple source target)."
   [g :graph] :table
   (pr-edge-data-table g))

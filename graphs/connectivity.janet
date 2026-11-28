@@ -1,6 +1,6 @@
 # -*- mode: janet; -*-
 # graphs/connectivity: connected components, articulation points, bridges,
-# biconnected components, and path finding.
+#                      biconnected components, and path finding.
 
 #  Generic functions; connected-components, articulation-points, bridges,
 #  biconnected-components, work on any graph with :nodes and :adj fields.
@@ -77,7 +77,7 @@ Returns array of arrays, each a connected component.```
 
 (define graph-connected?
   ```True when the graph `g` contains a single connected component.
-Weakly-connected for directed types.```
+Weakly-connected for directed graphtypes.```
   [g :any-graph] :boolean
   (<= (length (connected-components g)) 1))
 
@@ -97,7 +97,7 @@ Weakly-connected for directed types.```
 
 
 (define multidigraph-connected?
-  ```Return true when a directed graph is weakly connected.
+  ```True when a directed graph is weakly connected.
 i.e. its underlying undirected graph is connected.```
   [g :multidigraph] :boolean
   (let [nodes (multidigraph-nodes g)]
@@ -202,7 +202,6 @@ An edge is written the same way whichever endpoint the traversal reached first.`
   [e]
   (if (< (e 0) (e 1)) (array ;e) @[(e 1) (e 0)]))
 
-
 (defn- sort-comp
   "A component's edges ordered by value."
   [edges]
@@ -210,7 +209,6 @@ An edge is written the same way whichever endpoint the traversal reached first.`
                 (if (= (a 0) (b 0))
                   (< (a 1) (b 1))
                   (< (a 0) (b 0))))))
-
 
 (defn- biconnected-undirected
   ```The edge-biconnected components of the undirected view of `g`.```
@@ -349,7 +347,6 @@ Returns array of arrays of [u v] edge pairs.
   [g :multidigraph start :dynamic end :dynamic] :boolean
   (path-exists* g start end multidigraph-neighbours))
 
-
 (define graph-shortest-path
   ```Shortest unweighted path from node `start` to `end`.
 Returns array of nodes, or nil if no path exists.```
@@ -385,7 +382,6 @@ Returns array of nodes, or nil if no path exists.```
             (digraph-add-edge dg (string (get idx u)) (string (get idx v)) cap)
             (digraph-add-edge dg (string (get idx v)) (string (get idx u)) cap)))))
     @[dg ns]))
-
 
 (defn- edge-connectivity-undirected
   "Min over unordered pairs of the max-flow with unit capacities."
@@ -470,7 +466,7 @@ every arc u→v becomes an unlimited arc out(u)→in(v).```
 (define vertex-connectivity
   ```The minimum number of vertices whose deletion disconnects the graph.
 
-Vertex connectivity κ(g) is omputed by the vertex-Menger theorem as the minimum,
+Vertex connectivity κ(g) is computed by the vertex-Menger theorem as the minimum,
 over non-adjacent pairs, of the maximum number of internally vertex-disjoint
 paths. Uses max flow on the vertex-splitting network.
 

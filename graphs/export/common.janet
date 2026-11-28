@@ -17,7 +17,6 @@
   "The out-adjacency table: :adj for most types, :out for :multidigraph."
   [g] (rec-adjacency g))
 
-
 (defn each-edge
   "Iterate over edges, reporting each edge of the graph exactly once."
   [g directed? f]

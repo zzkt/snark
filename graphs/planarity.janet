@@ -27,14 +27,7 @@
 
 
 (defn- edge-key
-  ```Canonical key for the undirected edge between a and b.
-
-Each label is written with its length in front of it. A bare "/" separator
-was ambiguous: ("a/b","c") and ("a","b/c") both produced "a/b/c", so
-marking one edge embedded in `in-h` also marked a different one. Nothing
-in this Janet can key a table by a pair -- tuples, arrays and structs all
-compare by identity, so a fresh @[a b] would never match the one stored --
-which leaves an unambiguous string as the only sound option.```
+  "Canonical key for the undirected edge between a and b."
   [a b]
   (if (< a b)
     (string (length (string a)) ":" a (length (string b)) ":" b)
@@ -121,9 +114,9 @@ or nil if the component is acyclic."
           (array/push cyc x))
         (reverse cyc)))))
 
-#  A bridge of the embedded subgraph H is either
-#   - a trivial bridge: an unembedded edge whose two endpoints are in H;
-#   - a non-trivial bridge: a connected component of G - V(H) together with
+#  A bridge of the embedded subgraph H is either;
+#   - a trivial bridge: an unembedded edge whose two endpoints are in H, or;
+#   - a non-trivial bridge: a connected component of G-V(H) together with
 #     attachment edges into H.
 #  {:atts [attachment indices] :edges [[u v] ...] }
 
@@ -171,12 +164,8 @@ or nil if the component is acyclic."
         (array/push result {:atts atts :edges redges}))))
   result)
 
-
 (defn- face-index
-  ```Returns [vertex -> incident face ids, face id -> face].
-
-The second half is what lets dmp-step get hold of the chosen face without a
-linear scan over the face list on every iteration.```
+  "Returns [vertex -> incident face ids, face id -> face]."
   [faces]
   (let [ix (table)
         by-id (table)]
@@ -189,11 +178,7 @@ linear scan over the face list on every iteration.```
 
 (defn- faces-common
   ```Every face id containing all of a bridge's attachment vertices.
-
-Returns an array of face ids (empty when no face holds them all), not just one
-of them: the DMP step has to embed a bridge of *minimum* admissible-face count,
-so it needs the whole admissible set to rank the bridges, not an arbitrary
-member. The intersection is still a table lookup rather than a linear scan.
+Returns an array of face ids.
 ```
   [ix atts]
   (var shared nil)
@@ -253,7 +238,6 @@ member. The intersection is still a table lookup rather than a linear scan.
               (array/push path x))
             (reverse path)))))))
 
-
 (defn- embed-path
 ```Embed bridge path `p` in face `face`.
 
@@ -303,19 +287,20 @@ Takes a state table {:n :adj :h-verts :in-h :faces :next-id}
 At every step it recomputes the bridges of the embedded subgraph and, for each,
 the set of admissible faces (the faces that contain every attachment vertex)
 
-  - no bridges left            -> the block is planar
-  - some bridge has no
-    admissible face            -> the block is non-planar
-  - otherwise                  -> embed the shortest path of a bridge whose
-                                  admissible-face set is smallest (ties by
-                                  bridge order) into the first of its faces.
+  - no bridges left -> the block is planar
+  - some bridge has no admissible face -> the block is non-planar
+  - otherwise  -> embed the shortest path of a bridge with smallest admissible
+                  face set (tied by bridge order) into the first of its faces.
 
 Returns @{:ok bool :faces faces}
 ```
   [st]
   (var verdict nil)
   (while (nil? verdict)
-    (def bridges (bridges-of (get st :n) (get st :adj) (get st :h-verts) (get st :in-h)))
+    (def bridges (bridges-of (get st :n)
+                             (get st :adj)
+                             (get st :h-verts)
+                             (get st :in-h)))
     (if (= (length bridges) 0)
       (set verdict @{:ok true :faces (get st :faces)})
       (do
@@ -340,7 +325,7 @@ Returns @{:ok bool :faces faces}
 
 (defn- block-embed
   "DMP test for one vertex-biconnected block given as [u v] index pairs.
-  Returns [ok faces? vertices] where `ok` is the planarity result."
+ Returns [ok faces? vertices] where `ok` is the planarity result."
   [edges]
   (if (< (length edges) 3)
     @[true nil nil]
@@ -380,7 +365,6 @@ Returns @{:ok bool :faces faces}
   [edges]
   ((block-embed edges) 0))
 
-
 (defn- undirected-index
   ```Build the index required for block decomposition.
 
@@ -413,21 +397,18 @@ Returns [n adj es] deduplicated edge list, and index->node table.
 
 
 # ===========================================================================
-#  Public API
+#  Public interface
 # ===========================================================================
 
 (define is-planar?
-  ```True when the undirected graph `g` is planar.
+  ```True if the undirected graph `g` is planar.
 
 A planar graph can be embedded in the plane with no two edges crossing.
 Uses the Demoucron-Malgrange-Pertuisot face-splitting test on the
 vertex-biconnected blocks of `g`. Exact, polynomial, non-heuristic.
 
 Works on any graph type (edges are treated as undirected).
-
-The test never backtracks: at each step it embeds a bridge with the fewest
-admissible faces, which DMP proves is safe, so there is no search budget and no
-way for the answer to depend on input order.```
+```
   [g :any-graph] :boolean
   (let [[n adj es _vs] (undirected-index g)]
     # cheap necessary condition: m <= 3n - 6 for n >= 3

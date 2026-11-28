@@ -20,7 +20,7 @@ The only functions that should change `nodes` are `add-node` and `remove-node`.
 Anything that directly accesses `(g :nodes)` must register in `(g :seen)` for
 consistency.
 
-Returns the graph.
+ Returns the graph.
 ```
   [g node]
   (def seen (g :seen))
@@ -67,7 +67,7 @@ Returns the graph.
         adj)))
 
 (defn- tree-parents
-  "The parent list of a tree, where ach node's in-neighbour is a parent."
+  "The parent list of a tree, where each node's in-neighbour is a parent."
   [g]
   (or (get g :parents-cache)
       (let [parent (get g :parent)
@@ -83,8 +83,7 @@ Returns the graph.
 (defn adjacency
   ```The out-adjacency table of a graph `g`.
 
-Uses :adj for most types, :out for :multidigraph, or the derived children map
-for trees.
+Uses :adj for most types, :out for :multidigraph, or derived children map for trees.
 ```
   [g]
   (or (get g :adj)
@@ -94,8 +93,7 @@ for trees.
 (defn in-adjacency
   ```The in-adjacency table of a graph `g`.
 
-Uses :adj for most types, :out for :multidigraph, or the derived parent map
-for trees.
+Uses :adj for most types, :out for :multidigraph, or derived parent map for trees.
 ```
   [g]
   (or (get g :in)
@@ -115,8 +113,8 @@ A self-loop can be keyed as (a a)."
     (tuple a a)))
 
 (defn has-edge?
-  "True when the edge a-b is present in graph `g`."
-  [g directed? a b]
+  "True if the edge a-b is present in graph `g`."
+  [g a b]
   (not= nil (get (get (adjacency g) a) b)))
 
 (defn edge-data
@@ -130,7 +128,7 @@ A self-loop can be keyed as (a a)."
 The edge must exist before any data is added, it's not created if it doesn't.
 ```
   [g directed? a b data]
-  (when (has-edge? g directed? a b)
+  (when (has-edge? g a b)
     (put (g :edge-data) (edge-key directed? a b) data))
   g)
 
@@ -147,7 +145,7 @@ The edge must exist before any data is added, it's not created if it doesn't.
 
 (defn edge-data-table
   "The whole edge-data store: a table keyed by (tuple source target).
-   Undirected keys are canonical (min max)."
+ Undirected keys are canonical (min max)."
   [g] (g :edge-data))
 
 
@@ -193,7 +191,7 @@ Returns the graph.```
   g)
 
 (defn has-node?
-  "True when `node` is in the adjacency table of graph `g`."
+  "True if `node` is in the adjacency table of graph `g`."
   [g node] (not= nil (get (adjacency g) node)))
 
 (defn neighbours
@@ -215,7 +213,7 @@ Returns the graph.```
   [g] (g :node-data))
 
 (defn node-count
-  ```Number of nodes in a graph.
+  ```Return the number of nodes in a graph.
 Computed from the label array, not the :node-count field.```
   [g] (length (nodes g)))
 
@@ -241,7 +239,7 @@ Adds the node if it does not exist. Returns the graph.```
     result))
 
 (defn edge-count-field
-  "The stored :edge-count, or computed from the adjacency when the record has none."
+  "The stored :edge-count, or computed from adjacency if the record has none."
   [g]
   (or (get g :edge-count)
       (sum (seq [[_ adj] :pairs (adjacency g)] (length adj)))))
@@ -283,7 +281,7 @@ rather than symmetric, so every edge is listed exactly once."
 (defn density
   "Undirected density. 2E/(N*(N-1)).
 Node count is taken from the label array, edge count from the :edge-count
-field, falling back to the adjacency for the tree types without a counter."
+field, falls back to the adjacency for tree types without a counter."
   [g]
   (let [n (length (nodes g))]
     (if (<= n 1) 0

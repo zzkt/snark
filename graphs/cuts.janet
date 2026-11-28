@@ -9,9 +9,9 @@
 # ==============================================================================
 #  Volume and cut size
 #
-#  A cut C=(S,T) is a partition of V of a graph G=(V,E) into two subsets S and T.
-#  The cut-set of a cut C is the set {(u, v) ∈ E | u ∈ S, v ∈ T} of edges that
-#  have one endpoint in S and the other endpoint in T.
+#   A cut C=(S,T) is a partition of V of a graph G=(V,E) int subsets S and T.
+#   The cut-set of a cut C is the set {(u, v) ∈ E | u ∈ S, v ∈ T} of edges that
+#   have one endpoint in S and the other endpoint in T.
 # ==============================================================================
 
 (define volume
@@ -77,7 +77,6 @@ Self-loops don't count toward a cut.```
     nil
     (/ (length (edge-boundary g s)) size)))
 
-
 (define node-expansion
   "node_boundary(S) / |S|, or nil if none exist."
   [g :graph s :dynamic] :number-or-nil
@@ -85,7 +84,6 @@ Self-loops don't count toward a cut.```
   (if (= size 0)
     nil
     (/ (length (node-boundary g s)) size)))
-
 
 (define mixing-expansion
   ```cut_size(S) / min(volume(S), volume(V\\S)).

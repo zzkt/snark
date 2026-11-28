@@ -19,7 +19,6 @@ Defined as |N(u) ∩ N(v)| / |N(u) ∪ N(v)|.```
     (if (= union-size 0) 0.0
       (/ inter-size union-size))))
 
-
 (define cosine-similarity
   ```Cosine similarity between nodes `u` and `v`.
 Uses adjacency vector overlap weighted by edge values.```
@@ -46,16 +45,16 @@ Uses adjacency vector overlap weighted by edge values.```
 (define knn
  ```Find top `k` most similar nodes to `u` sorted by descending similarity.
 
-Uses jaccard by default, pass :cosine as `mode` for cosine.
+ Uses jaccard by default, pass :cosine as `mode` for cosine.
 
-Returns an array of [node similarity].
+ Returns an array of [node similarity].
 ```
   [g :any-graph u :dynamic k :integer &opt mode] :array
   (def mode (or mode :jaccard))
   (def sim-fn (if (= mode :cosine) cosine-similarity jaccard-similarity))
-  # Keep only the top-k candidates in a bounded min-heap keyed by similarity.
-  (def top (make-binary-min-heap @[]
-                                 :compare (fn [a b] (< (last a) (last b)))))
+  # Keep only the top-k candidates in a bounded min-heap keyed by similarity
+  (def top (make-binary-min-heap
+            @[] :compare (fn [a b] (< (last a) (last b)))))
   (each v (nodes g)
     (when (not= v u)
       (def candidate [v (sim-fn g u v)])

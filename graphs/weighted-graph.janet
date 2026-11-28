@@ -1,5 +1,5 @@
 # -*- mode: janet; -*-
-# graphs/weighted-graph: undirected graph with weights, MST and Dijkstra
+# graphs/weighted-graph: Undirected graph with weights, MST and Dijkstra
 
 (import deft :prefix "")
 (import ./record :prefix "adj-")
@@ -45,7 +45,7 @@
 (define weighted-graph-remove-node
   "Remove `node` and all its incident edges."
   [g :weighted-graph node :node-label] :weighted-graph
-  (adj-remove-node g node (fn [v] 1)))
+  (adj-remove-node g node (fn [_] 1)))
 
 (define weighted-graph-neighbours
   "Neighbours of `node` in graph `g`."
@@ -62,7 +62,7 @@
 
 (define weighted-graph-degree
   "Find degree of a node `name` in the graph `g`.
-Degree is the number of incident edges, counting a self-loop twice."
+ Degree is the number of incident edges, counting a self-loop twice."
   [g :weighted-graph name :node-label] :integer
   (def row (get (g :adj) name))
   (if row (if (get row name) (+ (length row) 1) (length row)) 0))
@@ -102,7 +102,7 @@ Degree is the number of incident edges, counting a self-loop twice."
   (adj-undirected-edge-count-underlying g))
 
 (defn- negative-weight?
-  "True when any edge of the weighted graph carries a negative weight."
+  "True if any edge of the weighted graph has a negative weight."
   [g]
   (var found false)
   (loop [[_ bs] :pairs (g :adj)]
@@ -197,7 +197,7 @@ The node set is sorted by name. Unreachable pairs are math/inf.
             (unless (get in-mst n)
               (_h_heap-push heap [nw b n])))))
       (unless (= (length (mst :nodes)) (length (g :nodes)))
-        (error (string "weighted-graph-mst: graph is disconnected, so it has "
+        (error (string "weighted-graph-mst: graph is disconnected, so has "
                        "no spanning tree (reached "
                        (length (mst :nodes)) " of " (length (g :nodes))
                        " nodes)")))
@@ -221,7 +221,7 @@ Returns [distance path], or nil if end is unreachable.
 
 (define weighted-graph-all-shortest-paths
   "Shortest path distances from `start` to every node via Dijkstra.
-Returns {node distance}."
+ Returns {node distance}."
   [g :weighted-graph start :node-label] :table
   (first (weighted-graph-dijkstra g start)))
 
@@ -233,21 +233,21 @@ Undirected lookups are order-insensitive."
 
 (define weighted-graph-set-edge-data
   "Associate data with edge from `a` to `b`. The edge is not created if absent.
-  Returns the graph."
+ Returns the graph."
   [g :weighted-graph a :node-label b :node-label data :dynamic] :weighted-graph
   (adj-set-edge-data g false a b data))
 
 (define weighted-graph-edge-data-has?
-  "True when data has been stored for the edge `a` to `b`."
+  "True when data has been stored for the edge `a` to `b` in graph `g`."
   [g :weighted-graph a :node-label b :node-label] :boolean
   (adj-edge-data-has? g false a b))
 
 (define weighted-graph-remove-edge-data
-  "Drop any data stored for the edge `a` to `b`."
+  "Drop any data stored for the edge `a` to `b` in graph `g`."
   [g :weighted-graph a :node-label b :node-label] :weighted-graph
   (adj-remove-edge-data g false a b))
 
 (define weighted-graph-edge-data-table
-  "The whole edge-data store, keyed by (tuple source target)."
+  "The complete edge-data store of graph `g`, keyed by (tuple source target)."
   [g :weighted-graph] :table
   (adj-edge-data-table g))

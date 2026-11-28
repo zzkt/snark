@@ -38,9 +38,9 @@
     (fn [untagged]
       (cond
         (table? (get untagged :digraph)) (keys (get (get untagged :digraph) :adj))
-        (table? (get untagged :out)) (keys (untagged :out))
-        (array? (get untagged :nodes)) (untagged :nodes)
-        (table? (get untagged :adj)) (keys (untagged :adj))
+        (table? (get untagged :out))     (keys (untagged :out))
+        (array? (get untagged :nodes))   (untagged :nodes)
+        (table? (get untagged :adj))     (keys (untagged :adj))
         @[]))))
 
 

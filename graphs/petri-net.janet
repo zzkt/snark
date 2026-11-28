@@ -48,12 +48,12 @@
 
 
 # ==============================================================================
-#  Firing data. Static per-transition pre/post sets and net effect. A query will
-#  build the table once (prepare-firing), and firing-data is memoized.
+#  Firing data. Static per-transition pre/post sets and net effect.
+#  A query will build the table once (prepare-firing), firing-data is memoized.
 # ==============================================================================
 
 (deftfn- input-arcs-of
-  "Input arcs of transition t as [place weight] pairs. Listed in place order."
+  "Input arcs of transition `t` as [place weight] pairs. Listed in place order."
   [pn :dynamic t :dynamic] :array
   (seq [p :in (pn :places)
         :let [w (ar-edge-weight (pn :graph) p t)]
@@ -61,7 +61,7 @@
        @[p w]))
 
 (deftfn- output-arcs-of
-  "Output arcs of transition t as [place weight] pairs."
+  "Output arcs of transition `t` as [place weight] pairs."
   [pn :dynamic t :dynamic] :array
   (seq [[p w] :pairs (or (get (get (pn :graph) :adj) t) @{})] @[p w]))
 
@@ -72,7 +72,7 @@
     (seq [[s tbl] :pairs adj :when (get tbl u)] s)))
 
 (deftfn- firing-record
- ```Static firing data for transition t of pn.
+ ```Static firing data for transition `t` of `pn`.
 
 - input arcs (:in, [place weight] pairs consumed)
 - net effect (:delta, {place change} applied when t fires)
@@ -89,7 +89,7 @@
     @{:in in-arcs :delta delta :cap (pn :capacity)}))
 
 (deftfn- prepare-firing
-  "Static firing data {transition firing-record} for every transition of pn."
+  "Static firing data {transition firing-record} for every transition of `pn`."
   [pn :dynamic] :table
   (def result @{})
   (each t (pn :transitions)
@@ -97,7 +97,7 @@
   result)
 
 (deftfn- firing-data
-  "Memoized {transition firing-record} for pn.
+  "Memoized {transition firing-record} for `pn`.
 Rebuilt when the net's structure has changed since the last access."
   [pn :petri-net] :table
   (or (get pn :firing-cache)
@@ -106,7 +106,7 @@ Rebuilt when the net's structure has changed since the last access."
         fd)))
 
 (deftfn- enabled-at?
-  "True when the firing data fr is enabled at marking m."
+  "True if the firing data `fr` is enabled at marking `m`."
   [fr :table m :table] :boolean
   (var ok true)
   (loop [[p w] :in (fr :in) :while ok]
@@ -119,7 +119,7 @@ Rebuilt when the net's structure has changed since the last access."
   ok)
 
 (deftfn- apply-firing
-  "New marking after applying the effect of firing data fr to marking m."
+  "New marking after applying the effect of firing data `fr` to marking `m`."
   [fr :table m :table] :table
   (let [out (marking-copy m)]
     (each [p d] (pairs (fr :delta))
@@ -127,14 +127,14 @@ Rebuilt when the net's structure has changed since the last access."
     out))
 
 (deftfn- apply-firing!
-  "Apply the effect of firing data fr to marking m in place."
+  "Apply the effect of firing data `fr` to marking `m` in place."
   [fr :table m :table] :table
   (each [p d] (pairs (fr :delta))
     (put m p (+ (get m p 0) d)))
   m)
 
 (deftfn- deadlock-at?
-  "True when no transition is enabled at marking `m` using firing record `fr`."
+  "True if no transition is enabled at marking `m` using firing record `fr`."
   [pn :dynamic fr :table m :table] :boolean
   (not (some (fn [t] (enabled-at? (get fr t) m))
              (pn :transitions))))
@@ -146,8 +146,8 @@ Rebuilt when the net's structure has changed since the last access."
 (define petri-net->digraph
   ```Return the underlying :digraph of the net (read only view).
 
-Nodes contain :place and :transition data. An arc (adjacency) value is the
-multiplicity/weight of the arc.
+Nodes contain :place and :transition data.
+An arc (adjacency) value is the multiplicity/weight of the arc.
 ```
   [pn :petri-net] :digraph
   (pn :graph))
@@ -168,12 +168,12 @@ multiplicity/weight of the arc.
 # ==============================================================================
 
 (define petri-net-place?
-  "True when `name` is a place of the net `pn`."
+  "True if `name` is a place of the net `pn`."
   [pn :petri-net name :dynamic] :boolean
   (bool (= (ar-node-data (pn :graph) name) :place)))
 
 (define petri-net-transition?
-  "True when `name` is a transition of the net `pn`."
+  "True if `name` is a transition of the net `pn`."
   [pn :petri-net name :dynamic] :boolean
   (bool (= (ar-node-data (pn :graph) name) :transition)))
 
@@ -217,31 +217,31 @@ place raises an error.
     pn))
 
 (define petri-net-remove-place
- ``` Remove a place and all its incident arcs from the net `pn`.
+ ``` Remove a `place` and all its incident arcs from the net `pn`.
 
 Returns the net. Removing a non-existent place is a no-op.
 ```
-  [pn :petri-net name :dynamic] :petri-net
-  (when (petri-net-place? pn name)
-    (ar-remove-node (pn :graph) name)
+  [pn :petri-net place :dynamic] :petri-net
+  (when (petri-net-place? pn place)
+    (ar-remove-node (pn :graph) place)
     (let [ps (pn :places)
-          idx (find-index |(= $0 name) ps)]
+          idx (find-index |(= $0 place) ps)]
       (when idx (array/remove ps idx))
-      (put (pn :marking) name nil)
-      (put (pn :capacity) name nil)
+      (put (pn :marking) place nil)
+      (put (pn :capacity) place nil)
       (invalidate-firing! pn)))
   pn)
 
 (define petri-net-remove-transition
- ``` Remove a transition and all its incident arcs from the net `pn`.
+ ``` Remove a `transition` and all its incident arcs from the net `pn`.
 
 Returns the net. Removing a non-existent transition is a no-op.
 ```
-  [pn :petri-net name :dynamic] :petri-net
-  (when (petri-net-transition? pn name)
-    (ar-remove-node (pn :graph) name)
+  [pn :petri-net transition :dynamic] :petri-net
+  (when (petri-net-transition? pn transition)
+    (ar-remove-node (pn :graph) transition)
     (let [ts (pn :transitions)
-          idx (find-index |(= $0 name) ts)]
+          idx (find-index |(= $0 transition) ts)]
       (when idx (array/remove ts idx))
       (invalidate-firing! pn)))
   pn)
@@ -326,7 +326,6 @@ Returns the net.
   ```Change in `pn` place token counts when transition `t` fires.
 
 Returns {place (output-weight - input-weight)}.
-Places outside both sets are ignored.
 ```
   [pn :petri-net t :dynamic] :table
   (marking-copy (get (get (firing-data pn) t) :delta)))
@@ -337,14 +336,14 @@ Places outside both sets are ignored.
 # ==============================================================================
 
 (define petri-net-marking
-  "Copy of the current marking {place token-count}."
+  "Copy of the current marking {place token-count} in the net `pn`."
   [pn :petri-net] :table
   (marking-copy (pn :marking)))
 
 (define petri-net-tokens
-  "Token count of a single place (or 0 when absent from the marking)."
-  [pn :petri-net p :dynamic] :number
-  (get (pn :marking) p 0))
+  "Token count of a single `place` (or 0 if absent from the marking)."
+  [pn :petri-net place :dynamic] :number
+  (get (pn :marking) place 0))
 
 (define petri-net-token-count
   "Total number of tokens in the net `pn`."
@@ -352,9 +351,9 @@ Places outside both sets are ignored.
   (sum (values (pn :marking))))
 
 (define petri-net-place-capacity
-  "Capacity limit (max tokens) of a place, or nil if the place is unbounded."
-  [pn :petri-net p :dynamic] [:or :number :nil]
-  (get (pn :capacity) p))
+  "Capacity limit (max tokens) of a `place`, or nil if place is unbounded."
+  [pn :petri-net place :dynamic] [:or :number :nil]
+  (get (pn :capacity) place))
 
 (define petri-net-place-capacities
   "Copy of the capacity table {place cap} of net `pn`."
@@ -392,7 +391,8 @@ Returns the  net.
   (when (petri-net-place? pn p)
     (if cap
       (unless (and (number? cap) (pos? cap) (= cap (math/floor cap)))
-        (error (string "petri-net: capacity must be a positive integer, got " cap)))
+        (error (string
+                "petri-net: capacity must be a positive integer, got " cap)))
       (put (pn :capacity) p nil))
     (when cap (put (pn :capacity) p cap)))
   pn)
@@ -425,15 +425,16 @@ Returns the  net.
   pn)
 
 (defn petri-net-try-fire
-  ```Fire transition `t` when enabled.
+  ```Fire `transition` when enabled.
 
-Return t on success, or nil. Does not modify the net if `t` is disabled.
+Return transition on success, or nil.
+Does not modify the net if `transition` is disabled.
 ```
-  [pn t]
-  (if (petri-net-transition? pn t)
-    (let [fr (get (firing-data pn) t)]
+  [pn transition]
+  (if (petri-net-transition? pn transition)
+    (let [fr (get (firing-data pn) transition)]
       (if (enabled-at? fr (pn :marking))
-        (do (apply-firing! fr (pn :marking)) t)
+        (do (apply-firing! fr (pn :marking)) transition)
         nil))
     nil))
 
@@ -746,7 +747,7 @@ when a descendant marking dominates an ancestor on at least one place.
 
 
 (define petri-net-bounded?
-  "True when the net `pn` is bounded at its current marking.
+  "True if the net `pn` is bounded at its current marking.
 
 When the Karp-Miller coverability tree contains no omega place, every reachable
 marking has finite token counts for every place."
@@ -759,7 +760,7 @@ marking has finite token counts for every place."
              (tree :nodes))))))
 
 (define petri-net-safe?
-  ```True when the net `pn` is safe.
+  ```True if the net `pn` is safe.
 
 A net is considered safe if every reachable marking holds at most one token
 per place. A truncated coverability tree is treated as unsafe.
@@ -774,7 +775,8 @@ per place. A truncated coverability tree is treated as unsafe.
                 (tree :nodes))))))
 
 (deftfn- reverse-edges
-  "Table {target-state-index [source-state-index ...]}  over the edges of an explored state graph."
+  "Table {target-state-index [source-state-index ...]}
+ over the edges of an explored state graph."
   [edges :array] :table
   (let [rev @{}]
     (each e edges
@@ -784,7 +786,7 @@ per place. A truncated coverability tree is treated as unsafe.
     rev))
 
 (deftfn- live-in?
-  "True when transition t is live in an explored state graph"
+  "True if transition `t` is live in an explored state graph"
   [fr :table rev :table states :array t :dynamic] :boolean
   (let [n (length states)
         enabling @{}]
@@ -814,14 +816,14 @@ backwards edge table.```
       :rev (reverse-edges (res :edges))}))
 
 (define petri-net-transition-live?
-  "True when transition t is live.
-Optional  :limit bounds the explored states (default 10000)."
+  "True if transition `t` is live.
+Optional :limit bounds the explored states (default 10000)."
   [pn :petri-net t :dynamic & kws] :boolean
   (let [e (explore-liveness pn (table ;kws))]
     (bool (live-in? (e :fr) (e :rev) (e :states) t))))
 
 (define petri-net-live?
-  "True when every transition of the net is live.
+  "True if every transition of the net `pn` is live.
 Optional :limit bounds the explored states (default 10000)."
   [pn :petri-net & kws] :boolean
   (let [e (explore-liveness pn (table ;kws))]
@@ -917,14 +919,16 @@ Returns [rref pivots] with pivots the pivot column indices."
     (each cc (range c)
       (var pivot -1)
       (for i r n
-        (when (and (= pivot -1) (not (rz? (get (rows i) cc)))) (set pivot i)))
+        (when (and (= pivot -1) (not (rz? (get (rows i) cc))))
+          (set pivot i)))
       (when (not= pivot -1)
         (let [tmp (get rows r)]
           (put rows r (get rows pivot))
           (put rows pivot tmp))
         (let [pr (get rows r)
               pv (get pr cc)]
-          (each k (range c) (put pr k (rdiv (get pr k) pv)))
+          (each k (range c)
+            (put pr k (rdiv (get pr k) pv)))
           (each i (range n)
             (when (not= i r)
               (let [ri (get rows i)
@@ -936,7 +940,7 @@ Returns [rref pivots] with pivots the pivot column indices."
                                            (* (f 1) (get (get pr k) 1)))))))))))
         (array/push pivots cc)
         (++ r)))
-    @[(map (fn [r] (array/slice r)) rows) pivots]))
+    @[(map (fn [r1] (array/slice r1)) rows) pivots]))
 
 (deftfn- null-space-basis
   "Basis of the right null space of a matrix in RREF with its pivot columns."
@@ -948,7 +952,7 @@ Returns [rref pivots] with pivots the pivot column indices."
     (each p pivots (put pivot-set p true))
     (each cc (range c)
       (when (nil? (get pivot-set cc))
-        (let [vec (seq [i :range [0 c]] (rzero))]
+        (let [vec (seq [_ :range [0 c]] (rzero))]
           (put vec cc @[1 1])
           (each i (range (length pivots))
             (let [pc (get pivots i)]
@@ -970,8 +974,8 @@ Returns [rref pivots] with pivots the pivot column indices."
 
 (deftfn- dot-counts
   "Dot product of a count vector with a row/column of values."
-  [values :array counts :array] :number
-  (sum (map * values counts)))
+  [varr :array counts :array] :number
+  (sum (map * varr counts)))
 
 (deftfn- incidence-columns
   "Precomputed incidence-matrix columns for fast dot checks."
@@ -1052,7 +1056,8 @@ Returns an array of {place weight} tables."
   (petri-net-invariants pn true (table ;kws)))
 
 (define petri-net-fire-vectors
-  "Firing count vectors x for which the state equation M_final = M_0 + C . x holds with target marking {place count}. Entries are bounded by :radius (default 4)."
+  "Firing count vectors x for which the state equation M_final = M_0 + C . x holds
+ with target marking {place count}. Entries are bounded by :radius (default 4)."
   [pn :petri-net target :table & kws] :array
   (let [opts (table ;kws)
         radius (get opts :radius 4)
@@ -1073,7 +1078,7 @@ Returns an array of {place weight} tables."
 
 
 (define petri-net-consistent?
-  "True when the marking equation M0 + C . x = target has a real solution.
+  "True if the marking equation M0 + C . x = target has a real solution.
 This is a necessary condition for reachability, but not a sufficient one."
   [pn :petri-net target :table] :boolean
   (let [m0 (get pn :marking)
@@ -1093,12 +1098,13 @@ This is a necessary condition for reachability, but not a sufficient one."
                    (rz? (last row)))))
            rrows))))
 
+
 # ==============================================================================
 #  Construction
 # ==============================================================================
 
 (define petri-net-from-arcs
-  ```Construct a :petri-net from arrays of places, transitions and arcs.
+  ```Construct a :petri-net from arrays of `places`, `transitions` and `arcs`.
 
 Arcs are given by [source target weight] weight can be omitted, 1 by default.
 A place-to-transition arc is an input and transition-to-place arc is an output.

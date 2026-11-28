@@ -30,7 +30,7 @@
 
 (defn- sample-distinct
   "Sample `m` distinct values from {0 … N-1} uniformly.
-Floyd's subset sampling with one PRNG draw per chosen value."
+ Floyd's subset sampling with one PRNG draw per chosen value."
   [m N]
   (def s @{})
   (for j (- N m) N
@@ -40,8 +40,7 @@ Floyd's subset sampling with one PRNG draw per chosen value."
 
 (defn- ranks->pairs
   ```Map ascending ranks in [0, n(n-1)/2) to unordered pairs {i, j}, i < j.
-
-Returns an array of [i j] pairs, positionally matching `ranks`.
+ Returns an array of [i j] pairs, positionally matching `ranks`.
  ```
   [n ranks]
   (def pairs @[])
@@ -70,7 +69,7 @@ Returns an array of [i j] pairs, positionally matching `ranks`.
 Sample `n` vertices 0 … n-1, each of the n(n-1)/2 possible edges included
 independently with probability `p`. Optional `seed` for reproducibility.
 
-Returns a graph.
+ Returns a graph.
 ```
   [n :number p :number &opt seed :number] :graph
   (seed-rng seed)
@@ -93,7 +92,7 @@ Returns a graph.
 Sample n vertices 0 … n-1 with exactly m distinct edges chosen uniformly from
 the n(n-1)/2 possibilites. Optional `seed` for reproducibility.
 
-Returns a graph. Raises an error if `m` exceeds the number of possible edges.
+ Returns a graph. Raises an error if `m` exceeds the number of possible edges.
 ```
   [n :number m :number &opt seed :number] :graph
   (seed-rng seed)
@@ -118,9 +117,9 @@ Returns a graph. Raises an error if `m` exceeds the number of possible edges.
   ```Barabási–Albert graph on n vertices.
 
 Begin with a clique of `m0` seeds, then add each new vertex connected to `m`
-existing vertices chosen with probability proportional to degree.
+existing vertices are chosen with probability proportional to degree.
 
-Returns a graph. Raises an error when m0 ≥ n or m > m0.
+ Returns a graph. Raises an error if m0 ≥ n or m > m0.
 ```
   [n :number m0 :number m :number &opt seed :number] :graph
   (when (or (>= m0 n) (> m m0))
