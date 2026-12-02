@@ -1,8 +1,9 @@
 # -*- mode: janet; -*-
 # graphs/matching: matching algorithms & clique enumeration
 
-# Maximal/perfect matching predicates, greedy maximal matching, and clique
-# enumeration (Bron-Kerbosch). Works on undirected :graph and :multigraphs
+#  Maximal/perfect matching predicates, greedy maximal matching, Bron-Kerbosch
+#  clique enumeration, bipartite matching, and Dulmage-Mendelsohn decomposition.
+#  Works on undirected :graph and :multigraphs
 
 (import deft :prefix "")
 (import ./types :prefix "")
@@ -238,35 +239,39 @@ Returns table {:x [nodes...] :y [nodes...]} or nil if graph is not bipartite.
 
 
 (define maximum-bipartite-matching
-  ```Maximum cardinality matching of a bipartite graph.
+  ```Maximum cardinality matching of a bipartite graph with sides `x` and `y`.
 
-Uses Kuhn's augmenting-path algorithm where `x` and `y` are the two sides,
-the number of pairs equals min(|x|, |y|) when the input is bipartite with a
-saturating matching.
+ Uses Kuhn's augmenting-path algorithm. The number of pairs is min(|x|, |y|) if
+ the input is bipartite with a saturating matching.
 
-Existence of an x-saturating matching is found by Hall's condition.
+ Existence of an x-saturating matching is found via Hall's condition.
 
-Returns an array of [x y] matched pairs.
+ Returns an array of [x y] matched pairs.
 ```
   [g :any-graph x :array y :array] :array
-  (def match-to-x @{})
+  (def y-set @{})
+  (def match-x @{})
+  (def match-y @{})
+  (each v y (put y-set v true))
   (defn try-augment [u visited]
     (var found false)
     (each v (neighbours g u)
-      (when (and (not found) (arr-contains? y v) (not (get visited v)))
+      (when (and (not found) (get y-set v) (not (get visited v)))
         (put visited v true)
-        (def prev (get match-to-x v))
+        (def prev (get match-y v))
         (when (or (nil? prev) (try-augment prev visited))
-          (put match-to-x v u)
+          (put match-y v u)
+          (put match-x u v)
           (set found true))))
     found)
   (each u x
-    (try-augment u @{}))
-  (seq [[v u] :pairs match-to-x] @[u v]))
+    (when (nil? (get match-x u))
+      (try-augment u @{})))
+  (seq [[u v] :pairs match-x] @[u v]))
 
 
 (define bipartite-perfect-matching?
-  "True when the bipartite graph (x, y) has a perfect matching.
+  "True if the bipartite graph (x, y) has a perfect matching.
 i.e. |x| = |y| and has a matching covering all vertices of both sides."
   [g :any-graph x :array y :array] :boolean
   (and (= (length x) (length y))
@@ -285,6 +290,86 @@ to check if there is a matching that covers all of x.
 ```
   [g :any-graph x :array y :array] :boolean
   (= (length (maximum-bipartite-matching g x y)) (length x)))
+
+
+(define dulmage-mendelsohn
+  ```Dulmage-Mendelsohn decomposition of bipartite graph with sides `x` and `y`.
+
+ Computes a maximum matching and the alternating reachability sets that identify
+ vertices which can be unmatched in some maximum matching.
+
+ Returns a table;
+   :pairs                maximum matching as [x y] pairs
+   :match-x              x -> y
+   :match-y              y -> x
+   :unmatched-x          x vertices unmatched in this maximum matching
+   :unmatched-y          y vertices unmatched in this maximum matching
+   :can-be-unmatched-x   x vertices unmatched in some maximum matching
+   :can-be-unmatched-y   y vertices unmatched in some maximum matching
+
+ The `can-be-unmatched` sets are the standard alternating-reachability sets of
+ the decomposition: forward from unmatched x, and backward from unmatched y.
+```
+  [g :any-graph x :array y :array] :table
+  (def x-set @{})
+  (def y-set @{})
+  (each u x (put x-set u true))
+  (each v y (put y-set v true))
+  (def pairs (maximum-bipartite-matching g x y))
+  (def match-x @{})
+  (def match-y @{})
+  (each p pairs
+    (put match-x (p 0) (p 1))
+    (put match-y (p 1) (p 0)))
+  (def unmatched-x (seq [u :in x :when (nil? (get match-x u))] u))
+  (def unmatched-y (seq [v :in y :when (nil? (get match-y v))] v))
+  # Alternating reachability from unmatched x
+  (let [can-x @{}
+        can-y @{}
+        q @[]]
+  (each u unmatched-x
+    (put can-x u true)
+    (array/push q u))
+  (var i 0)
+  (while (< i (length q))
+    (def u (q i))
+    (++ i)
+    (each v (neighbours g u)
+      (when (and (get y-set v)
+                 (not (get can-y v))
+                 (not= (get match-x u) v))
+        (put can-y v true)
+        (def u2 (get match-y v))
+        (when (and u2 (not (get can-x u2)))
+          (put can-x u2 true)
+          (array/push q u2)))))
+  # Alternating reachability backwards from unmatched y
+  (let [co-x @{}
+        co-y @{}
+        q2 @[]]
+    (each v unmatched-y
+      (put co-y v true)
+      (array/push q2 v))
+    (var j 0)
+    (while (< j (length q2))
+      (def v (q2 j))
+      (++ j)
+      (each u (in-neighbours g v)
+        (when (and (get x-set u)
+                   (not (get co-x u))
+                   (not= (get match-y v) u))
+          (put co-x u true)
+          (def v2 (get match-x u))
+          (when (and v2 (not (get co-y v2)))
+            (put co-y v2 true)
+            (array/push q2 v2)))))
+    @{:pairs pairs
+      :match-x match-x
+      :match-y match-y
+      :unmatched-x unmatched-x
+      :unmatched-y unmatched-y
+      :can-be-unmatched-x (keys can-x)
+      :can-be-unmatched-y (keys co-y)})))
 
 
 # ==============================================================================
@@ -388,8 +473,8 @@ with match-partner[v] the partner of v, or -1 if v is unmatched.
         base (array/new-filled n 0)
         used (array/new-filled n false)
         bloom (array/new-filled n false)]
+    # LCA of the alternating trees of a and b
     (defn lca [a b]
-      # LCA of the alternating trees of a and b
       (var a a)
       (var b b)
       (array/fill used false)
@@ -403,8 +488,8 @@ with match-partner[v] the partner of v, or -1 if v is unmatched.
         (when (get used b) (break))
         (set b (p (match-partner b))))
       b)
+    # mark the blossom cycle and set parent pointers
     (defn mark-path [v b children]
-      # mark the blossom cycle and set parent pointers
       (var v v)
       (var children children)
       (while (not= (base v) b)
@@ -413,8 +498,8 @@ with match-partner[v] the partner of v, or -1 if v is unmatched.
         (put p v children)
         (set children (match-partner v))
         (set v (p (match-partner v)))))
+    # BFS of the alternating forest from root
     (defn find-path [root]
-      # BFS of the alternating forest from root
       (array/fill used false)
       (array/fill p -1)
       (for i 0 n (put base i i))
@@ -472,11 +557,11 @@ with match-partner[v] the partner of v, or -1 if v is unmatched.
 (define maximum-matching
   ```Maximum cardinality matching of a graph `g` (bipartite or not).
 
-Uses Edmonds' blossom algorithm. If side-sensitivity is required for a bipartite
-graph, use `maximum-bipartite-matching`.
+ Uses Edmonds' blossom algorithm. If side-sensitivity is required for a bipartite
+ graph, use `maximum-bipartite-matching`.
 
-Returns an array of [u v] matched pairs. If the graph has a perfect matching
-every vertex appears exactly once.
+ Returns an array of [u v] matched pairs. If the graph has a perfect matching
+ every vertex appears exactly once.
 ```
   [g :any-graph] :array
   (let [built (blossom-build g)

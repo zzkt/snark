@@ -758,6 +758,7 @@ parallel arcs are counted once each side rather than summed.```
 # Bipartite matching & Hall's condition
 (def bipartite-sets _m4_bipartite-sets)
 (def maximum-bipartite-matching _m4_maximum-bipartite-matching)
+(def dulmage-mendelsohn _m4_dulmage-mendelsohn)
 (def bipartite-perfect-matching? _m4_bipartite-perfect-matching?)
 (def satisfies-hall-condition? _m4_satisfies-hall-condition?)
 (def minimum-vertex-cover _m4_minimum-vertex-cover)

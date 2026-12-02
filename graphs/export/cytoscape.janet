@@ -132,7 +132,7 @@ cytoscape elements. The HTML page only requires cytoscape.js as dependency.
             Layouts other than "cose" require extra scripts installed.
             see: examples/cytoscape-export.org.
 
-  :height — container CSS height (default "600px")
+  :height — container CSS height (default "100vh")
 
   :directed? — force directed edge arrows (default: auto-detected)
 
@@ -166,7 +166,7 @@ Returns an HTML string suitable for writing to a .html file.
   (def opts (table ;keys))
   (def title (get opts :title "Graph"))
   (def layout (get opts :layout "cose"))
-  (def height (get opts :height "600px"))
+  (def height (get opts :height "100vh"))
   (def directed? (get opts :directed? (structurally-directed? g)))
   (def label-edges (get opts :label-edges true))
   (def cy-url
@@ -201,7 +201,7 @@ Returns an HTML string suitable for writing to a .html file.
   (each s scripts
     (buffer/push-string buf (string "  <script src=\"" (html-escape s) "\"></script>\n")))
   (buffer/push-string buf
-    (string "  <style>#cy { width: 100%; height: " height "; display: block; }</style>\n"))
+    (string "  <style>#cy { width: 100vw; height: " height "; display: block; }</style>\n"))
   (buffer/push-string buf "</head>\n<body>\n")
   (buffer/push-string buf "  <div id=\"cy\"></div>\n")
   (buffer/push-string buf "  <script>\n")

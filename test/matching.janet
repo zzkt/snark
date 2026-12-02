@@ -71,7 +71,7 @@
 (cassert-eq "mixed-type maximal clique size 2" (length (mc 0)) 2)
 
 
-(print "\n* bipartite matching (Hall, Thm 8.3.4; Kuhn)")
+(print "\n* bipartite matching (Kuhn, Hall.)")
 
 (def kb21 (make-graph))
 (add-nodes kb21 @["a" "b" 1 2 3])
@@ -94,6 +94,20 @@
             (bipartite-perfect-matching? k22 (k22s :x) (k22s :y)) true)
 (cassert-eq "K_{2,2} satisfies Hall"
             (satisfies-hall-condition? k22 (k22s :x) (k22s :y)) true)
+
+# Dulmage–Mendelsohn: K_{2,3} has a matching saturating x, so no x can be
+# unmatched in a maximum matching; every y can be left unmatched.
+(def kb23 (make-graph))
+(add-nodes kb23 @["a" "b" 1 2 3])
+(add-edges kb23 ["a" 1] ["a" 2] ["a" 3] ["b" 1] ["b" 2] ["b" 3])
+(def dm23 (dulmage-mendelsohn kb23 @["a" "b"] @[1 2 3]))
+(cassert-eq "K_{2,3} DM matching size" (length (dm23 :pairs)) 2)
+(cassert-eq "K_{2,3} DM saturates x"
+            (length (dm23 :can-be-unmatched-x)) 0)
+(cassert-eq "K_{2,3} DM every y can be unmatched"
+            (length (dm23 :can-be-unmatched-y)) 3)
+(cassert-eq "K_{2,3} DM match tables agree"
+            (length (dm23 :match-x)) (length (dm23 :match-y)))
 
 (def sq (make-graph))
 (add-nodes sq @["a" "b" "c" "d"])
