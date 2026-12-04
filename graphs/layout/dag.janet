@@ -1149,43 +1149,39 @@ Returns band height, i.e.  tallest node on the level."
 (defn- _dag-pipeline
   "DAG layout and rejection pipeline."
   [g opts force nodes]
-  (def direction (keyword (string (get opts :direction "tb"))))
-  (def max-edges (get opts :max-edges _max-engine-edges))
-  (def horizontal? (or (= direction :lr) (= direction :rl)))
-  (def is-directed (structurally-directed? g))
-  (def entries (structural-edges-for g is-directed))
-  (def arc-count (_bidirected-arc-count is-directed entries))
-  (def [source-count sink-count] (if is-directed (_count-sources-sinks g) @[0 0]))
-  (def rejection
-    (some (fn [check] (when ((check 0)) (check 1)))
-          @[[(fn [] (and (not force) (not is-directed))) "no-source-or-sink"]
-            [(fn [] (> (length entries) max-edges)) "too-large"]
-            [(fn [] (not (connectivity/graph-connected? g))) "disconnected"]
-            [(fn [] (> arc-count max-edges)) "too-large"]]))
-  (if rejection
-    {:eligible false :reason rejection}
-    (let [simple-arcs (try (dag/dagify g) ([e] nil))
-          rank-res (if simple-arcs (try (_rank simple-arcs nodes) ([e] nil)) nil)]
-      (if (nil? rank-res)
-        {:eligible false :reason "rank-failed"}
-        (_dag-eligible-or-layout g opts force direction horizontal? nodes
-                                 entries source-count sink-count
-                                 simple-arcs rank-res)))))
-
+  (let [direction (keyword (string/ascii-lower
+                            (string (get opts :direction "tb"))))
+        max-edges (get opts :max-edges _max-engine-edges)
+        horizontal? (or (= direction :lr) (= direction :rl))
+        is-directed (structurally-directed? g)
+        entries (structural-edges-for g is-directed)
+        arc-count (_bidirected-arc-count is-directed entries)]
+    (def [source-count sink-count] (if is-directed (_count-sources-sinks g) @[0 0]))
+    (def rejection (some (fn [check] (when ((check 0)) (check 1)))
+                         @[[(fn [] (and (not force) (not is-directed))) "no-source-or-sink"]
+                           [(fn [] (> (length entries) max-edges)) "too-large"]
+                           [(fn [] (not (connectivity/graph-connected? g))) "disconnected"]
+                           [(fn [] (> arc-count max-edges)) "too-large"]]))
+    (if rejection
+      {:eligible false :reason rejection}
+      (let [simple-arcs (try (dag/dagify g) ([e] nil))
+            rank-res (if simple-arcs (try (_rank simple-arcs nodes) ([e] nil)) nil)]
+        (if (nil? rank-res)
+          {:eligible false :reason "rank-failed"}
+          (_dag-eligible-or-layout g opts force direction horizontal? nodes
+                                   entries source-count sink-count
+                                   simple-arcs rank-res))))))
 
 (define layout-dag
   ```Compute a hierarchical layout of a directed or weighted graph.
 
   &keys
-    :direction — "tb" (default), "bt", "lr", "rl"
-
-    :force — skip the eligibility heuristics and layout the graph
-
-    :node-sizes — {node [width height]} in dots (default 150x60)
-
-    :max-nodes, :max-edges — engine limits (defaults 10000, 50000)
-
-    :max-iterations — global-sifting sweeps (default 10)
+    :direction      - "tb" (default), "bt", "lr", "rl"
+    :force          - skip the eligibility heuristics and layout the graph
+    :node-sizes     - {node [width height]} in dots (default 150x60)
+    :max-nodes      - engine limits (default 10000)
+    :max-edges      - engine limits (default 50000)
+    :max-iterations - global-sifting sweeps (default 10)
 
   Returns
         {:eligible true

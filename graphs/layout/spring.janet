@@ -84,7 +84,7 @@
       (def e (edges i))
       (each v [(e 0) (e 1)]
         (put inc v (array/push (get inc v @[]) i))
-        (put (get sets v @{}) i true)))
+        (put sets v (put (get sets v @{}) i true))))
     @{:inc inc :sets sets}))
 
 (defn- _touch-crossings

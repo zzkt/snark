@@ -391,28 +391,24 @@ in-process, with positions pinned and rendered via dot's '-n2 no-layout' mode.
 
    :label-nodes — draw each node's name at each node (default false).
 
-   :label-scale — label font size as a multiple of the node radius. Default
-                inside the node: the largest size that keeps the longest
-                label in the disc, never more than the radius; default below
-                the node: 2.0.
+   :label-scale — label font size as a multiple of the node radius.
+                Default inside the node: the largest size that keeps the
+                longest label inside the node, never more than the radius.
+                Default below the node: 2.0.
 
-   :label-position — where :label-nodes puts the text: :below (default) under
-                the node, or :inside centred in it. A label inside needs a
-                node radius large enough for the longest one: a
-                three-character label fits a circle of radius r while the font
-                stays under about r. It is what a compact drawing wants, since
-                a label under the node collides with the arcs that leave it.
+   :label-position — where :label-nodes puts the text; :below (default) places
+                   the label under the node, :inside centres label on the node.
 
-   :max-canvas   — refuse a rendered canvas larger than this, in points
-                (default 20000, about 50cm; 0 disables).
-                This check runs after the engine returns.
+    :max-canvas   — refuse a rendered canvas larger than this, in points
+                 (default 20000, about 50cm; 0 disables).
+                 This check runs after the engine returns.
 
    :position-scale — points per layout unit for pinned library layouts.
-                Defaults to a value derived from the layout's own spacing (see
-                :node-spacing), floor at 40.
+                   Defaults to a value derived from the layout's own spacing
+                   (see :node-spacing), floored at 40
 
    :node-spacing — target distance in points between neighbouring nodes when
-                deriving :position-scale (default 60)
+                 deriving :position-scale (default 60)
 
    :position-scale-floor — lower bound for the derived scale (default 40)
 
@@ -432,15 +428,17 @@ in-process, with positions pinned and rendered via dot's '-n2 no-layout' mode.
   (let [opts (table ;graph-keys)
         out-path (get opts :path "graph.svg")
         engine (get opts :layout "dot")
-        library-layout? (not (get graphviz-engines engine))]
+        library-layout? (not (get graphviz-engines engine))
+        # TALA edge control points
+        layout-keys (if (and library-layout? (= engine "tala")
+                              (not (get opts :direction)))
+                      (array/concat @[] graph-keys
+                                    [:direction
+                                     (string/ascii-lower
+                                       (string (get opts :rankdir "tb")))])
+                      graph-keys)]
     # compute library layouts in-process: positions are pinned via
     # to-dot's :node-positions key and drawn without re-layout (-n2)
-    (def layout-keys
-      (if (and library-layout? (= engine "tala") (not (get opts :direction)))
-        (array/concat @[] graph-keys
-                      [:direction
-                       (string/ascii-lower (string (get opts :rankdir "tb")))])
-        graph-keys))
     (def layout (when library-layout?
                   (graph-layout g engine ;layout-keys)))
     (def layout-pos (when layout (get layout :pos)))
@@ -454,7 +452,8 @@ in-process, with positions pinned and rendered via dot's '-n2 no-layout' mode.
         (spit out-path (_lombardi-svg g layout (merge opts {:layout-name engine})))
         (string (slurp out-path)))
       (do
-    (def fwd (array ;layout-keys))
+    # avoid passing :path to graphviz (c.f. to-dot :path)
+    (def fwd (without-keys layout-keys [:path :dot-path]))
     # drawing-wide colour options
     (colour-into-opts fwd :node-opts :fillcolor (get opts :node-color))
     (colour-into-opts fwd :edge-opts :color (get opts :edge-color))

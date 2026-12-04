@@ -223,6 +223,8 @@ Pass `:layout` to emit explicit `\node` and `\draw` commands with coordinates.
 Directed edges use the built-in `>=` latex arrow tip, no arrows library needed.
 
  &keys
+   :path      — optional output file.
+
    :directed? — force directed edge arrows (default: auto-detected)
 
    :label-edges — include numeric edge weights as labels (default true)
@@ -240,9 +242,14 @@ Directed edges use the built-in `>=` latex arrow tip, no arrows library needed.
    :layout — layout mode for explicit \node + \draw commands:
         "tala"        — deterministic hierarchical layout (requires DAG)
         "force"       — Fruchterman-Reingold force-directed (any graph)
+        "force-large" — Barnes-Hut FR for thousands of nodes
+        "massive"     — alias for "force-large"
         "circle"      — nodes on a circle (good for cyclic graphs)
         "tree"        — rooted BFS tree layout (good for trees/forests)
+        "hgg"         — hyperbolic geometric graph placement (Poincaré disk)
         "radial"      — concentric circles from root (trees, hub-and-spoke)
+        "radial-dendrogram" — radial dendrogram, leaves on the outer ring
+        "radial-compact-tree" — radial tidy/compact tree
         "orthogonal"  — grid-based layout with -| edge routing
         "spectral"    — eigenvectors of the graph Laplacian (Puppe 2008)
 
@@ -289,8 +296,12 @@ Directed edges use the built-in `>=` latex arrow tip, no arrows library needed.
   (def graph-opts (get opts :graph-opts ""))
   # layout: tala, force, circle, tree, radial, orthogonal, spectral, or nil (\graph mode)
   (def tala-mode (= layout-mode "tala"))
-  (def gd-modes @{ "force" true "circle" true "tree" true
-                  "radial" true "orthogonal" true "spectral" true
+  (def gd-modes @{ "force" true "force-large" true "massive" true
+                  "circle" true "tree" true
+                  "radial" true "hgg" true "hyperbolic" true
+                  "radial-dendrogram" true
+                  "radial-compact-tree" true
+                  "orthogonal" true "spectral" true
                   "phylogenetic" true "phylogram" true
                   "phylogenetic-tree" true "unrooted-phylogram" true
                   "unrooted-phylogenetic-tree" true })
@@ -320,6 +331,8 @@ Directed edges use the built-in `>=` latex arrow tip, no arrows library needed.
         (f g ;pkeys))
       (case layout-mode
         "force" (_gd_layout-force g)
+        "force-large" (_gd_layout-force-large g)
+        "massive" (_gd_layout-force-large g)
         "circle" (_gd_layout-circle g)
         "tree" (if root-opt
                  (_gd_layout-tree g :root root-opt)
@@ -327,6 +340,14 @@ Directed edges use the built-in `>=` latex arrow tip, no arrows library needed.
         "radial" (if root-opt
                    (_gd_layout-radial g :root root-opt)
                    (_gd_layout-radial g))
+        "hgg" (_gd_layout-hgg g)
+        "hyperbolic" (_gd_layout-hgg g)
+        "radial-dendrogram" (if root-opt
+                              (_gd_layout-radial-dendrogram g :root root-opt)
+                              (_gd_layout-radial-dendrogram g))
+        "radial-compact-tree" (if root-opt
+                                (_gd_layout-radial-compact-tree g :root root-opt)
+                                (_gd_layout-radial-compact-tree g))
         "orthogonal" (if root-opt
                        (_gd_layout-orthogonal g :root root-opt)
                        (_gd_layout-orthogonal g))
@@ -541,4 +562,4 @@ Directed edges use the built-in `>=` latex arrow tip, no arrows library needed.
         (buffer/push-string buf (string/join lines "\n")))
       (buffer/push-string buf "\n  };\n")))
   (buffer/push-string buf "\\end{tikzpicture}\n")
-  (string buf))
+  (output opts (string buf)))

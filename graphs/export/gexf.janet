@@ -62,9 +62,10 @@
 
 
 (define to-gexf
-  ```Export a :digraph or :weighted-graph to GEXF XML format string.
+  ```Export a :digraph or :weighted-graph to a GEXF XML format string.
 
  &keys
+   :path       — optional output file
    :name       — graph label (default "G")
    :precision  — decimal places for weights (default 4)
    :node-opts  — table of default node viz options
@@ -85,77 +86,77 @@
  Returns a string suitable for writing to a .gexf file.
 ```
   [g :weighted & keys] :string
-   (def opts (table ;keys))
-  (def graph-name (get opts :name "G"))
-  (def prec (get opts :precision 4))
-  (def node-opts (get opts :node-opts @{}))
-  (def edge-opts (get opts :edge-opts @{}))
-  (def graph-opts (get opts :graph-opts @{}))
-  (def node-data (if (has-key? opts :node-data)
-                   (get opts :node-data)
-                   (get g :node-data)))
-  (def edge-data (if (has-key? opts :edge-data)
-                   (get opts :edge-data)
-                   (get g :edge-data)))
-  (def gexf-mode (get graph-opts :mode "static"))
-  (def gexf-idtype (get graph-opts :idtype))
-  (def directed? (structurally-directed? g))
-  (def gexf-edgetype (get graph-opts
-                          :defaultedgetype (gexf-edge-type directed?)))
-  (def seen-nodes (table))
-  (def fmt (string "%." prec "f"))
-  (def buf @"")
-  (buffer/push-string buf "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
-  (buffer/push-string buf "<gexf xmlns=\"http://gexf.net/1.3\"\n")
-  (buffer/push-string buf "      xmlns:viz=\"http://gexf.net/1.3/viz\"\n")
-  (buffer/push-string buf "      version=\"1.3\">\n")
-  (buffer/push-string buf "  <meta>\n")
-  (buffer/push-string buf
-                      (string "    <description>"
-                              (xml-escape graph-name) "</description>\n"))
-  (buffer/push-string buf "  </meta>\n")
-  (buffer/push-string buf (string "  <graph mode=" (q gexf-mode)
-                                  " defaultedgetype=" (q gexf-edgetype)))
-  (when gexf-idtype
-    (buffer/push-string buf (string " idtype=" (q gexf-idtype))))
-  (buffer/push-string buf ">\n")
-  (buffer/push-string buf "    <nodes>\n")
-  (each u (rec-nodes g)
-    (unless (get seen-nodes u)
-      (put seen-nodes u true)
-      (buffer/push-string
-       buf (string "      <node id=" (xq u) " label=" (xq u) ">\n"))
-      (buffer/push-string
-       buf (string (or (gexf-size-attrs node-opts)
-                       "        <viz:size value=\"10\"/>\n")))
-      (buffer/push-string
-       buf (string (or (gexf-color-attrs node-opts)
-                       "        <viz:color r=\"153\" g=\"153\" b=\"255\"/>\n")))
-      (buffer/push-string
-       buf (string (or (gexf-position-attrs node-opts) "")))
-      (buffer/push-string
-       buf (string (or (gexf-attvalues (get node-data u nil)) "")))
-      (buffer/push-string buf "      </node>\n")))
-  (buffer/push-string buf "    </nodes>\n")
-  (buffer/push-string buf "    <edges>\n")
-  (var edge-id 0)
-  (each-edge g directed?
-             (fn [u v w]
-               (def wn (if (number? w) w 1))
-               (do
-                 (buffer/push-string
-                  buf (string "      <edge id=" (q (string edge-id))
-                              " source=" (xq u) " target=" (xq v)))
-                 (def av (gexf-attvalues (get edge-data (tuple u v) nil)))
-                 (if av
-                   (do
-                     (buffer/push-string buf ">\n")
-                     (buffer/push-string buf av)
-                     (buffer/push-string buf "      </edge>\n"))
-                   (buffer/push-string
-                    buf (string " weight=" (q (string/format fmt wn)) "/>\n")))
-                 (++ edge-id))))
-  (buffer/push-string buf "    </edges>\n")
-  (buffer/push-string buf "  </graph>\n")
-  (buffer/push-string buf "</gexf>\n")
-  (string buf))
+   (let [opts (table ;keys)
+         graph-name (get opts :name "G")
+         prec (get opts :precision 4)
+         node-opts (get opts :node-opts @{})
+         edge-opts (get opts :edge-opts @{})
+         graph-opts (get opts :graph-opts @{})
+         node-data (if (has-key? opts :node-data)
+                     (get opts :node-data)
+                     (get g :node-data))
+         edge-data (if (has-key? opts :edge-data)
+                     (get opts :edge-data)
+                     (get g :edge-data))
+         gexf-mode (get graph-opts :mode "static")
+         gexf-idtype (get graph-opts :idtype)
+         directed? (structurally-directed? g)
+         gexf-edgetype (get graph-opts
+                            :defaultedgetype (gexf-edge-type directed?))
+         seen-nodes (table)
+         fmt (string "%." prec "f")
+         buf @""]
+     (buffer/push-string buf "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
+     (buffer/push-string buf "<gexf xmlns=\"http://gexf.net/1.3\"\n")
+     (buffer/push-string buf "      xmlns:viz=\"http://gexf.net/1.3/viz\"\n")
+     (buffer/push-string buf "      version=\"1.3\">\n")
+     (buffer/push-string buf "  <meta>\n")
+     (buffer/push-string buf
+                         (string "    <description>"
+                                 (xml-escape graph-name) "</description>\n"))
+     (buffer/push-string buf "  </meta>\n")
+     (buffer/push-string buf (string "  <graph mode=" (q gexf-mode)
+                                     " defaultedgetype=" (q gexf-edgetype)))
+     (when gexf-idtype
+       (buffer/push-string buf (string " idtype=" (q gexf-idtype))))
+     (buffer/push-string buf ">\n")
+     (buffer/push-string buf "    <nodes>\n")
+     (each u (rec-nodes g)
+       (unless (get seen-nodes u)
+         (put seen-nodes u true)
+         (buffer/push-string
+          buf (string "      <node id=" (xq u) " label=" (xq u) ">\n"))
+         (buffer/push-string
+          buf (string (or (gexf-size-attrs node-opts)
+                          "        <viz:size value=\"10\"/>\n")))
+         (buffer/push-string
+          buf (string (or (gexf-color-attrs node-opts)
+                          "        <viz:color r=\"153\" g=\"153\" b=\"255\"/>\n")))
+         (buffer/push-string
+          buf (string (or (gexf-position-attrs node-opts) "")))
+         (buffer/push-string
+          buf (string (or (gexf-attvalues (get node-data u nil)) "")))
+         (buffer/push-string buf "      </node>\n")))
+     (buffer/push-string buf "    </nodes>\n")
+     (buffer/push-string buf "    <edges>\n")
+     (var edge-id 0)
+     (each-edge g directed?
+                (fn [u v w]
+                  (def wn (if (number? w) w 1))
+                  (do
+                    (buffer/push-string
+                     buf (string "      <edge id=" (q (string edge-id))
+                                 " source=" (xq u) " target=" (xq v)))
+                    (def av (gexf-attvalues (get edge-data (tuple u v) nil)))
+                    (if av
+                      (do
+                        (buffer/push-string buf ">\n")
+                        (buffer/push-string buf av)
+                        (buffer/push-string buf "      </edge>\n"))
+                      (buffer/push-string
+                       buf (string " weight=" (q (string/format fmt wn)) "/>\n")))
+                    (++ edge-id))))
+     (buffer/push-string buf "    </edges>\n")
+     (buffer/push-string buf "  </graph>\n")
+     (buffer/push-string buf "</gexf>\n")
+     (output opts (string buf))))

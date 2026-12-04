@@ -1,5 +1,5 @@
 # -*- mode: janet; -*-
-# graphs/init: graph module loader, unified interface, type-based dispatch
+# graphs/init: graph module loader, unified interface, and type-based dispatch
 
 (import deft :prefix "")
 (import ./types :prefix "")
@@ -37,16 +37,19 @@
 (import ./tournament :prefix "_tour_")
 (import ./planarity :prefix "_pl_")
 
-
 # Importers
 (def graph-from-adjacency-list _i_graph-from-adjacency-list)
 (def graph-from-adjacency-matrix _i_graph-from-adjacency-matrix)
+(def graph-from-adjacency-text _i_graph-from-adjacency-text)
 (def graph-from-dot _i_graph-from-dot)
 (def graph-from-gexf _i_graph-from-gexf)
+(def graph-from-netzschleuder-csv _i_graph-from-netzschleuder-csv)
+(def import-adjacency _i_import-adjacency)
 (def import-dot _i_import-dot)
 (def import-gexf _i_import-gexf)
 (def import-file _i_import-file)
 (def import-hog _i_import-hog)
+(def import-netzschleuder _i_import-netzschleuder)
 
 # ==============================================================================
 #  Nodes & edges
@@ -151,20 +154,22 @@ Returns graph, calls can be chained."
         (cond
           (or (nil? ns) (and (indexed? ns)
                              (= (length ns) 0))) g
-          (and (indexed? ns) (not (keyword? ns))
+          (and (indexed? ns)
+               (not (keyword? ns))
                (> (length ns) 0)
-               (indexed? (ns 0)))
-          (each n ns (remove-node g n))
-          (and (indexed? ns) (not (keyword? ns)))
-          (each n ns (remove-node g n))
+               (indexed? (ns 0))) (each n ns (remove-node g n))
+          (and (indexed? ns)
+               (not (keyword? ns))) (each n ns (remove-node g n))
           true (remove-node g ns)))
       (each n nodes (remove-node g n))))
   g)
 
 (define add-nodes
-  "Add multiple nodes to any graph type.
-Accepts a single iterable of nodes or variadic node names.
-Returns graph, calls can be chained."
+  ```Add multiple nodes to any graph type.
+ Accepts a single iterable of nodes or variadic node names.
+
+ Returns graph, calls can be chained.
+```
   [g :any-graph & nodes]
   (if (= (length nodes) 0)
     (do g)
@@ -646,6 +651,7 @@ parallel arcs are counted once each side rather than summed.```
 (def random-graph _rg_random-graph)
 (def random-graph-edges _rg_random-graph-edges)
 (def barabasi-albert _rg_barabasi-albert)
+(def random-hyperbolic-graph _rg_random-hyperbolic-graph)
 
 # Centrality
 (def degree-centrality _c2_degree-centrality)
@@ -710,9 +716,14 @@ parallel arcs are counted once each side rather than summed.```
 
 # General graph drawing layouts
 (def layout-force _gd_layout-force)
+(def layout-force-large _gd_layout-force-large)
+(def layout-massive _gd_layout-massive)
 (def layout-circle _gd_layout-circle)
 (def layout-tree _gd_layout-tree)
 (def layout-radial _gd_layout-radial)
+(def layout-hgg _gd_layout-hgg)
+(def layout-radial-dendrogram _gd_layout-radial-dendrogram)
+(def layout-radial-compact-tree _gd_layout-radial-compact-tree)
 (def layout-orthogonal _gd_layout-orthogonal)
 (def layout-spectral _gd_layout-spectral)
 (def layout-spring _gd_layout-spring)
@@ -758,24 +769,22 @@ parallel arcs are counted once each side rather than summed.```
 # Bipartite matching & Hall's condition
 (def bipartite-sets _m4_bipartite-sets)
 (def maximum-bipartite-matching _m4_maximum-bipartite-matching)
-(def dulmage-mendelsohn _m4_dulmage-mendelsohn)
 (def bipartite-perfect-matching? _m4_bipartite-perfect-matching?)
 (def satisfies-hall-condition? _m4_satisfies-hall-condition?)
 (def minimum-vertex-cover _m4_minimum-vertex-cover)
 (def maximum-independent-set _m4_maximum-independent-set)
 
-# General (non-bipartite) maximum matching - Edmonds blossom
+# General (non-bipartite) maximum matching — Edmonds blossom
 (def maximum-matching _m4_maximum-matching)
 (def is-perfect-matching-graph? _m4_is-perfect-matching-graph?)
 
-# Planarity (DMP algorithm, Demoucron-Malgrange-Pertuisot)
+# Planarity — Demoucron-Malgrange-Pertuisot (DMP)
 (def is-planar? _pl_is-planar?)
 (def planar-faces _pl_planar-faces)
 
 # Coloring & Turán
 (def greedy-colour _col_greedy-colour)
-(def proper-colouring? _col_proper-colouring?)
-(def proper-edge-colour? _col_proper-edge-colour?)
+(def is-proper-colouring? _col_is-proper-colouring?)
 (def chromatic-number _col_chromatic-number)
 (def vertex-colouring _col_vertex-colouring)
 (def make-turan-graph _col_make-turan-graph)
@@ -857,11 +866,6 @@ parallel arcs are counted once each side rather than summed.```
 (def multidigraph-nodes-table _mg_multidigraph-nodes-table)
 (def multidigraph-node-data _mg_multidigraph-node-data)
 (def multidigraph-set-node-data _mg_multidigraph-set-node-data)
-(def multigraph-edge-count-between _mg_multigraph-edge-count-between)
-(def multidigraph-edge-count-between _mg_multidigraph-edge-count-between)
-# generic remove-edge -> *-remove-all-edges
-(def multigraph-remove-edge _mg_multigraph-remove-edge)
-(def multidigraph-remove-edge _mg_multidigraph-remove-edge)
 
 # Digraph
 (def make-digraph _dg_make-digraph)

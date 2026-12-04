@@ -175,15 +175,15 @@ see: [[file:graphs/similarity.janet][graphs/similarity]]
 * Cores & Shells
 see: [[file:graphs/cores.janet][graphs/cores]]
 
+- *Core Number* — maximum $k$ such that the node belongs to a k-core
 - *k-Core / k-Shell / k-Crust / k-Corona* — nested peeling decompositions, each as a =:graph=
-- *Core Number* — maximum k such that the node belongs to a k-core
 - *Onion Layers* — layered view from shell peeling
 
 * Graph Colouring
 see: [[file:graphs/colouring.janet][graphs/colouring]]
 
 - *Vertex Colouring* — =greedy-colour= (Welsh–Powell), =chromatic-number=, =is-proper-colouring?=
-- *Edge Colouring* — =edge-colour-greedy= (greedy), =vizing-edge-colour=, =edge-chromatic-number=
+- *Edge Colouring* — =edge-colour-greedy= (greedy), =vizing-edge-colour=, =edge-chromatic-number= (alias =chromatic-index=)
 - *Extremal Graphs* — =make-turan-graph=, =turan-number= for triangle-free bounds
 
 * Matching, Cliques & Coverings
@@ -223,6 +223,7 @@ see: [[file:graphs/random-graph.janet][graphs/random-graph]]
 
 - *Erdős–Rényi* — =random-graph= ($G(n,p)$) and =random-graph-edges= ($G(n,m)$)
 - *Preferential Attachment* — =barabasi-albert= scale-free networks
+- *Hyperbolic* — =random-hyperbolic-graph=, a banded sub-quadratic hyperbolic geometric graph generator
 
 All random graphs can accept an optional =seed= for reproducible output.
 
@@ -239,22 +240,24 @@ see: [[file:graphs/suffix-tree.janet][graphs/suffix-tree]] and [[file:graphs/cst
 These modules are /not/ exported by default and need to be imported explicitly. They share a common interface and can be used interchangeably. The differences are detailed in [[file:doc/topics/strings.org][doc/topics/strings]].
 
 #+BEGIN_SRC janet
-(import graphs/suffix-tree :as st)   # suffix trees
-(import graphs/cst :as cst)          # compressed suffix trees
+(import graphs/suffix-tree :as st)    # suffix trees
+(import graphs/cst :as cst)           # compressed suffix trees
 #+END_SRC
 
 - *Suffix Tree* built from a string — =st/suffix-tree=, =st/suffix-search=, =st/longest-repeated-substring=
 - *Suffix Array* — =st/suffix-array= from text, or from a suffix tree.
-- *Compressed Suffix Tree (CST)* — =cst/cst=, =cst/suffix-search=, =cst/cst-lcp=, the compressed SA/LCP representation of a suffix tree.
+- *Compressed Suffix Tree (CST)* — =cst/cst=, =cst/suffix-search=, =cst/cst-lcp=, the compressed SA/LCP representation of an ST.
 
 * Graph Import
 see: =graphs/import= directory
 
 - *Adjacency list/matrix*  — =graph-from-adjacency-list= and =graph-from-adjacency-matrix=
+- *Adjacency text* — =graph-from-adjacency-text= and =import-adjacency= for whitespace-separated `u v [weight]` edge lists
 - *DOT* — small graph importer, =graph-from-dot= from text, or =import-dot= file
 - *GEXF* — graph importer, =graph-from-gexf= and =import-gexf=
 - *House of Graphs* — graph importer, =import-hog= by numeric id using the online API
-- *By extension* — =import-file= dispatches on =.dot= or =.gexf=, and raises otherwise
+- *Netzschleuder* — =graph-from-netzschleuder-csv= for =edges.csv=/=nodes.csv= text, or =import-netzschleuder= by entry name using the online API
+- *By extension* — =import-file= dispatches on =.dot=, =.gexf=, or an adjacency-text extension (=.txt=, =.adj=, =.edgelist=, ...), and raises otherwise
 
 * Graph Layout & Export
 see: =graphs/export= and =graphs/layout= directories
@@ -265,9 +268,13 @@ see: =graphs/export= and =graphs/layout= directories
 - *Cytoscape.js* — =to-cytoscape= for self-contained HTML pages using cytoscape.js
 - *SVG* — =to-svg= for SVG output via Graphviz, plus a native renderer for the circular-arc Lombardi/poly-arc layouts whose edges Graphviz cannot draw
 
+Every exporter returns its output as a string and accepts =:path=; when given,
+the same text is also written to that file. =to-svg= defaults to =graph.svg=
+because Graphviz needs a destination; the others write only when =:path= is given.
+
 The Graphviz engines are available in the SVG and DOT exporters, including; =dot=, =neato=, =circo=, =fdp=, =sfdp=, =twopi=, =osage= and =patchwork=
 
-Internal layout algorithms can be accessed through =graph-layout= (or the =layout-*= functions directly) and inlcude; =dag=, =tala= (TALA/D2), =force=, =spring=, =circle=, =tree=, =radial=, =orthogonal=, =spectral=, =lombardi= and =polyarc=, and the phylogram family (=phylogenetic=, =phylogram=, =phylogenetic-tree=, =unrooted-phylogram=, and =unrooted-phylogenetic-tree=).
+Internal layout algorithms can be accessed through =graph-layout= (or the =layout-*= functions directly) and inlcude; =dag=, =tala= (TALA/D2), =force=, =force-large= / =massive= (Barnes-Hut), =spring=, =circle=, =tree=, =radial= (with optional =:prevent-overlap= and =:strict-radial=), =hgg= / =hyperbolic= (HGG Poincaré-disk placement), =radial-dendrogram=, =radial-compact-tree=, =orthogonal=, =spectral=, =lombardi= and =polyarc=, and the phylogram family (=phylogenetic=, =phylogram=, =phylogenetic-tree=, =unrooted-phylogram=, and =unrooted-phylogenetic-tree=).
 
 * References
 

@@ -63,10 +63,10 @@ spaces or special characters are quoted.```
   [w label-edges directed?]
   (let [parts @{}
         wn (if (number? w) w 1.0)]
-    (put parts "fontname" "Fira Sans")
     (when label-edges
-      (put parts "label" (string w)))
-    (put parts "weight" wn)
+      (put parts "label" (string w))
+      (put parts "weight" wn)
+      (put parts "fontname" "Fira Sans"))
     (def pw (math/floor (+ 0.5 (math/abs wn))))
     (put parts "penwidth" (string (max 0.5 (min pw 4))))
     (if directed?
@@ -89,12 +89,22 @@ Merges weight-derived attributes with user-edge-opts.```
 
 (defn- dot-node-attrs-str
   ```Return the bracketed attribute string for a node, or nil when it has none.
-`pos` is the pinned position or nil, `colour` the per-node colour or nil.```
-  [pos colour]
+`pos` is the pinned position or nil, `colour` the per-node colour or nil,
+`size` a width in inches or a [width height] pair, and `fontcolour` the
+per-node label colour or nil.```
+  [pos colour size fontcolour]
   (var s "")
   (when pos (set s (string "pos=\"" (flip-y pos) "!\"")))
   (when colour
     (set s (string s (if (= s "") "" ",") "fillcolor=" (q colour))))
+  (when size
+    (def [w h] (if (number? size)
+                 [size (* size 0.6)]
+                 size))
+    (set s (string s (if (= s "") "" ",")
+                    "width=" (string w) ",height=" (string h))))
+  (when fontcolour
+    (set s (string s (if (= s "") "" ",") "fontcolor=" (q fontcolour))))
   (if (= s "") nil (string " [" s "]")))
 
 (defn- edge-pos-str
@@ -115,35 +125,29 @@ in reverse order back toward the source.```
  ```Export a graph to a DOT format string.
 
  &keys
-   :name        — graph name (default "G")
-   :rankdir     — layout direction: LR, TB, BT, RL (default "LR")
-   :layout      — graphviz layout engine (default: "dot").
-                  dot, neato, fdp, sfdp, twopi, circo, osage, patchwork.
-
-   :direction   — with :layout "tala", the TALA direction; tb, bt, lr, rl.
-
-   :label-edges — include edge weights as labels (default false)
-
+   :path           — optional output file.
+   :name           — graph name (default "G")
+   :rankdir        — layout direction: LR, TB, BT, RL (default "LR")
+   :layout         — graphviz layout engine (default: "dot").
+                      dot, neato, fdp, sfdp, twopi, circo, osage, patchwork.
+   :direction      — with :layout "tala", the TALA direction: tb, bt, lr, rl.
+                     Overrides :rankdir, which is used as a fallback.
+   :label-edges    — include edge weights as labels (default true)
    :node-positions — table {node [x y]} pinning node positions
                      can be used with graphviz -n2 for library layouts
-
-   :node-opts   — table of DOT node attributes applied to all nodes.
-                  e.g. @{:style "filled" :fillcolor "#FFEEDD"}
-
-   :edge-opts   — table of DOT edge attributes merged with weight-derived attrs
-                  e.g. @{:color "#333" :penwidth "2" :arrowsize "0.8"}
-
-   :node-colors  — table {node colour} for colouring of individual vertices
-                   keyed by node label
-
-   :edge-colors  — table {edge colour} for colouring of individual edges
-                   keyed by a (tuple u v) pair
-
-   :graph-opts  — table of DOT graph attributes
-                   e.g. @{:splines "true" :label "A Graph"}
-
-   :directed?   — force output as a `digraph` with `->` or `graph` with `--`.
-                  Directedness is auto-detected from the graph by default.
+   :node-opts      — table of DOT node attributes applied to all nodes.
+                     e.g. @{:style "filled" :fillcolor "#FFEEDD"}
+   :edge-opts      — table of edge attributes, merged with weight-derived attrs
+                     e.g. @{:color "#333" :penwidth "2" :arrowsize "0.8"}
+   :node-sizes     — table {node width} or {node [width height]} in inches.
+                     Overrides drawing-wide node size.
+   :node-font-colors — table {node colour}, overrides the label colour.
+   :node-colors    — table {node colour}, colour nodes, keyed by label.
+   :edge-colors    — table {edge colour}, colour edges, key is (tuple u v).
+   :graph-opts     — table of DOT graph attributes
+                     e.g. @{:splines "true" :label "A Graph"}
+   :directed?      — force output as a `digraph` with `->` or `graph` with `--`.
+                     Directedness is auto-detected from the graph by default.
 
  Returns a string suitable for writing to a .dot file.
 ```
@@ -151,12 +155,14 @@ in reverse order back toward the source.```
   (def opts (table ;graph-keys))
   (def graph-name (get opts :name "G"))
   (def rankdir (get opts :rankdir "LR"))
-  (def label-edges (get opts :label-edges false))
+  (def label-edges (get opts :label-edges true))
   (def node-opts (kw->str (get opts :node-opts @{})))
   (def edge-opts (kw->str (get opts :edge-opts @{})))
   (def graph-opts (kw->str (get opts :graph-opts @{})))
-  # Per-element colour maps
+  # Per-element colour and size maps
   (def node-colors (get opts :node-colors))
+  (def node-sizes (get opts :node-sizes))
+  (def node-font-colors (get opts :node-font-colors))
   (def edge-colors (get opts :edge-colors))
   (def directed? (get opts :directed? (structurally-directed? g)))
   (def arrow (dot-edge-op directed?))
@@ -206,10 +212,14 @@ in reverse order back toward the source.```
       (var p (get node-positions u))
       (when (nil? p) (set p (when tala-eligible (get (tala :pos) u))))
       (def colour (when node-colors (get node-colors u)))
+      (def size (when node-sizes (get node-sizes u)))
+      (def fontcolour (when node-font-colors (get node-font-colors u)))
       (buffer/push-string
         buf
         (string "  " (q u)
-               (or (dot-node-attrs-str p (when colour (string colour))) "")
+               (or (dot-node-attrs-str p (when colour (string colour)) size
+                                       (when fontcolour (string fontcolour)))
+                   "")
                ";\n"))))
   # emit edges
   (each-edge g directed? (fn [u v w]
@@ -237,4 +247,4 @@ in reverse order back toward the source.```
     (buffer/push-string buf
                         (string "  " (q u) " " arrow " " (q v) attrs "\n"))))
   (buffer/push-string buf "}\n")
-  (string buf))
+  (output opts (string buf)))

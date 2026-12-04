@@ -34,6 +34,9 @@
   "Wrap a string in double quotes for DOT/XML safety."
   [s] (string "\"" (string/replace-all "\"" "\\\"" (string s)) "\""))
 
+(defn xq
+  "XML-escape a string and wrap it in double quotes (element text or an attribute)"
+  [s] (string "\"" (xml-escape s) "\""))
 
 (defn edge-colour-key
   ```Return the key used to lookup a per-edge colour for the edge u-v.
@@ -43,6 +46,24 @@ since (u v) and (v u) are distinct arcs.```
   [directed? u v]
   (if directed? (tuple u v) (canonical-edge-key u v)))
 
-(defn xq
-  "XML-escape a string and wrap it in double quotes (element text or an attribute)"
-  [s] (string "\"" (xml-escape s) "\""))
+(defn output
+  ```Return the serialized `text` for export, optionally writing to the file `:path`.```
+  [opts text]
+  (when-let [path (get opts :path)]
+    (spit path text))
+  text)
+
+(defn without-keys
+  "A copy of the flat &keys list `kvs` with the keyword options in `ks` removed."
+  [kvs ks]
+  (def drop @{})
+  (each k ks (put drop k true))
+  (def out @[])
+  (var i 0)
+  (while (< i (length kvs))
+    (def k (kvs i))
+    (unless (get drop k)
+      (array/push out k)
+      (array/push out (get kvs (+ i 1))))
+    (+= i 2))
+  out)

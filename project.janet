@@ -52,8 +52,12 @@
  :source ["graphs/layout/init.janet"
           "graphs/layout/circle.janet"
           "graphs/layout/common.janet"
+          "graphs/layout/compact-tree.janet"
           "graphs/layout/dag.janet"
+          "graphs/layout/dendrogram.janet"
           "graphs/layout/force.janet"
+          "graphs/layout/force-large.janet"
+          "graphs/layout/hgg.janet"
           "graphs/layout/orthogonal.janet"
           "graphs/layout/phylo.janet"
           "graphs/layout/polyarc.janet"
@@ -64,20 +68,21 @@
  :prefix "graphs/layout")
 
 (declare-source
- :source ["graphs/import/adjacency.janet"
+ :source ["graphs/import/init.janet"
+          "graphs/import/adjacency.janet"
           "graphs/import/dot.janet"
           "graphs/import/gexf.janet"
           "graphs/import/hog.janet"
-          "graphs/import/init.janet"]
+          "graphs/import/netzschleuder.janet"]
  :prefix "graphs/import")
 
 (declare-source
- :source ["graphs/export/common.janet"
+ :source ["graphs/export/init.janet"
+          "graphs/export/common.janet"
           "graphs/export/cytoscape.janet"
           "graphs/export/dot.janet"
           "graphs/export/gexf.janet"
           "graphs/export/petri-net.janet"
-          "graphs/export/init.janet"
           "graphs/export/svg.janet"
           "graphs/export/tikz.janet"]
  :prefix "graphs/export")

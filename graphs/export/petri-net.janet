@@ -330,8 +330,7 @@ Options: :name, :show-marking (default true), :rankdir (default "LR").
           (string "  " (dot-id u) " -> " (dot-id v)
                   " [" (string/join attrs ",") "];\n"))))
     (buffer/push-string buf "}\n")
-    (string buf)))
-
+    (_ec_output opts (string buf))))
 
 # ==============================================================================
 #  TikZ export
@@ -419,6 +418,7 @@ nodes and attempt to avoid arc crossing.
      \usetikzlibrary{petri, arrows.meta}
 
  &keys
+   :path — optional output file.
    :show-marking — draw each place's tokens as dots (up to 4; larger counts
                    are shown as a numeric label) (default true)
    :direction — "LR" (default), "RL", "TB", or "BT"
@@ -549,7 +549,7 @@ nodes and attempt to avoid arc crossing.
     (buffer/push-string buf "]\n")
     (buffer/push-string buf (string/join lines "\n"))
     (buffer/push-string buf "\n\\end{tikzpicture}\n")
-    (string buf)))
+    (_ec_output opts (string buf))))
 
 
 # ==============================================================================
@@ -575,7 +575,8 @@ at least one token, sorted and comma-separated. Empty marking -> \"{}\"."
   (not (some (fn [t] (petri-net-enabled? pn t m)) (pn :transitions))))
 
 (define petri-net-state-space-to-dot
-  "Render the reachability graph of pn as a Graphviz digraph."
+  ```Render the reachability graph of `pn` as a Graphviz digraph.
+Optionally, with `:path` writes output to a file.```
   [pn :petri-net & kws] :string
   (let [opts (table ;kws)
         name (get opts :name "rg")
@@ -621,4 +622,4 @@ at least one token, sorted and comma-separated. Empty marking -> \"{}\"."
                 " [shape=plaintext,fontcolor=\"#f9a825\",label="
                 (dot-id (string "TRUNCATED (limit " limit ")")) "];\n")))
     (buffer/push-string buf "}\n")
-    (string buf)))
+    (_ec_output opts (string buf))))

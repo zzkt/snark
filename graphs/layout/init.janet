@@ -6,9 +6,13 @@
 
 (import ./dag :prefix "_d_")
 (import ./force :prefix "_f_")
+(import ./force-large :prefix "_fl_")
 (import ./circle :prefix "_c_")
 (import ./tree :prefix "_t_")
 (import ./radial :prefix "_r_")
+(import ./hgg :prefix "_h_")
+(import ./dendrogram :prefix "_dn_")
+(import ./compact-tree :prefix "_ct_")
 (import ./orthogonal :prefix "_o_")
 (import ./spectral :prefix "_s_")
 (import ./phylo :prefix "_p_")
@@ -17,9 +21,14 @@
 
 (def layout-dag _d_layout-dag)
 (def layout-force _f_layout-force)
+(def layout-force-large _fl_layout-force-large)
+(def layout-massive _fl_layout-force-large) # alias
 (def layout-circle _c_layout-circle)
 (def layout-tree _t_layout-tree)
 (def layout-radial _r_layout-radial)
+(def layout-hgg _h_layout-hgg)
+(def layout-radial-dendrogram _dn_layout-radial-dendrogram)
+(def layout-radial-compact-tree _ct_layout-radial-compact-tree)
 (def layout-orthogonal _o_layout-orthogonal)
 (def layout-spectral _s_layout-spectral)
 (def layout-spring _sp_layout-spring)
@@ -45,13 +54,16 @@
 
     "dag", "tala"                         — hierarchical TALA pipeline
     "force"                               — Fruchterman-Reingold
+    "force-large", "massive"              — Barnes-Hut FR for thousands of nodes
     "spring"                              — FR spring + planar (Tutte) fallback
-    "lombardi"                            — strict LM solver, single-arc
-                                            Lombardi when the graph admits it
     "polyarc"                             — direct tangent-slot poly-arc Lombardi
+    "lombardi"                            — alias for "polyarc"
     "circle"                              — nodes on a circle
     "tree"                                — rooted BFS tree
     "radial"                              — concentric rings around a root
+    "hgg", "hyperbolic"                   — hyperbolic geometric graph placement
+    "radial-dendrogram"                   — radial dendrogram (leaves on one ring)
+    "radial-compact-tree"                 — radial tidy/compact tree
     "orthogonal"                          — grid placement, orthogonal edges
     "spectral"                            — Laplacian eigenvectors
     "phylogenetic", "phylogram",
@@ -70,12 +82,18 @@
         registry @{ "dag" layout-dag
                     "tala" layout-dag
                     "force" layout-force
+                    "force-large" layout-force-large
+                    "massive" layout-force-large
                     "spring" layout-spring
                     "lombardi" layout-lombardi
                     "polyarc" layout-polyarc
                     "circle" layout-circle
                     "tree" layout-tree
                     "radial" layout-radial
+                    "hgg" layout-hgg
+                    "hyperbolic" layout-hgg
+                    "radial-dendrogram" layout-radial-dendrogram
+                    "radial-compact-tree" layout-radial-compact-tree
                     "orthogonal" layout-orthogonal
                     "spectral" layout-spectral
                     "phylogenetic" layout-phylogenetic

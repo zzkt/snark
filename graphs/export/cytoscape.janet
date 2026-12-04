@@ -127,12 +127,15 @@ The graph is serialized to a length-prefixed byte stream and parsed into
 cytoscape elements. The HTML page only requires cytoscape.js as dependency.
 
  &keys
+  :path — optional output file. When given the HTML page is also written
+           there. The HTML is returned either way.
+
   :title — page <title> (default "Graph")
   :layout — cytoscape layout name, e.g. "cose", "fcose", "dagre" (default "cose")
             Layouts other than "cose" require extra scripts installed.
             see: examples/cytoscape-export.org.
 
-  :height — container CSS height (default "100vh")
+  :height — container CSS height (default "600px")
 
   :directed? — force directed edge arrows (default: auto-detected)
 
@@ -166,7 +169,7 @@ Returns an HTML string suitable for writing to a .html file.
   (def opts (table ;keys))
   (def title (get opts :title "Graph"))
   (def layout (get opts :layout "cose"))
-  (def height (get opts :height "100vh"))
+  (def height (get opts :height "600px"))
   (def directed? (get opts :directed? (structurally-directed? g)))
   (def label-edges (get opts :label-edges true))
   (def cy-url
@@ -201,7 +204,7 @@ Returns an HTML string suitable for writing to a .html file.
   (each s scripts
     (buffer/push-string buf (string "  <script src=\"" (html-escape s) "\"></script>\n")))
   (buffer/push-string buf
-    (string "  <style>#cy { width: 100vw; height: " height "; display: block; }</style>\n"))
+    (string "  <style>#cy { width: 100%; height: " height "; display: block; }</style>\n"))
   (buffer/push-string buf "</head>\n<body>\n")
   (buffer/push-string buf "  <div id=\"cy\"></div>\n")
   (buffer/push-string buf "  <script>\n")
@@ -213,4 +216,4 @@ Returns an HTML string suitable for writing to a .html file.
   (buffer/push-string buf "    });\n")
   (buffer/push-string buf "  </script>\n")
   (buffer/push-string buf "</body>\n</html>\n")
-  (string buf))
+  (output opts (string buf)))
