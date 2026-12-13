@@ -246,17 +246,17 @@ These modules are /not/ exported by default and need to be imported explicitly. 
 
 - *Suffix Tree* built from a string — =st/suffix-tree=, =st/suffix-search=, =st/longest-repeated-substring=
 - *Suffix Array* — =st/suffix-array= from text, or from a suffix tree.
-- *Compressed Suffix Tree (CST)* — =cst/cst=, =cst/suffix-search=, =cst/cst-lcp=, the compressed SA/LCP representation of an ST.
+- *Compressed Suffix Tree (CST)* — =cst/cst=, =cst/suffix-search=, =cst/cst-lcp=, the compressed SA/LCP representation of a suffix tree.
 
 * Graph Import
 see: =graphs/import= directory
 
 - *Adjacency list/matrix*  — =graph-from-adjacency-list= and =graph-from-adjacency-matrix=
-- *Adjacency text* — =graph-from-adjacency-text= and =import-adjacency= for whitespace-separated `u v [weight]` edge lists
+- *Adjacency text* — =graph-from-adjacency-text= and =import-adjacency= for `u v [weight]` edge lists
 - *DOT* — small graph importer, =graph-from-dot= from text, or =import-dot= file
 - *GEXF* — graph importer, =graph-from-gexf= and =import-gexf=
 - *House of Graphs* — graph importer, =import-hog= by numeric id using the online API
-- *Netzschleuder* — =graph-from-netzschleuder-csv= for =edges.csv=/=nodes.csv= text, or =import-netzschleuder= by entry name using the online API
+- *Netzschleuder* — =graph-from-netzschleuder-csv= for offline text files, or =import-netzschleuder= by entry name using the online API
 - *By extension* — =import-file= dispatches on =.dot=, =.gexf=, or an adjacency-text extension (=.txt=, =.adj=, =.edgelist=, ...), and raises otherwise
 
 * Graph Layout & Export
@@ -268,9 +268,7 @@ see: =graphs/export= and =graphs/layout= directories
 - *Cytoscape.js* — =to-cytoscape= for self-contained HTML pages using cytoscape.js
 - *SVG* — =to-svg= for SVG output via Graphviz, plus a native renderer for the circular-arc Lombardi/poly-arc layouts whose edges Graphviz cannot draw
 
-Every exporter returns its output as a string and accepts =:path=; when given,
-the same text is also written to that file. =to-svg= defaults to =graph.svg=
-because Graphviz needs a destination; the others write only when =:path= is given.
+Every exporter returns its output as a string and accepts =:path= which writes to a file.
 
 The Graphviz engines are available in the SVG and DOT exporters, including; =dot=, =neato=, =circo=, =fdp=, =sfdp=, =twopi=, =osage= and =patchwork=
 

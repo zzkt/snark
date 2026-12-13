@@ -128,7 +128,7 @@
        (- (/ (+ (first :prelim) (first :mod)
                 (last :mod) (last :prelim) (last :w))
              2)
-          (/ (t :w) 2))))
+          (/ (t :w) 2)))))
 
 (defn- _add-child-spacing [t]
   (var d 0.0)

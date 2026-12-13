@@ -32,7 +32,7 @@
   (put adj-b a weight))
 
 (define weighted-graph-remove-edge
-  "Remove the edge between `a` and `b` from grapn `g`."
+  "Remove the edge between `a` and `b` from graph `g`."
   [g :weighted-graph a :node-label b :node-label] nil
   (def adj-a (get (g :adj) a))
   (def adj-b (get (g :adj) b))

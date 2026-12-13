@@ -226,7 +226,7 @@ For undirected types returns the same as neighbours (edges are symmetric)."
 # ==============================================================================
 
 (define structurally-directed?
- "Structural direction auto-detection.
+  "Structural direction auto-detection.
  True when some edge u->v has no reverse  v->u in the adjacency."
   [g] :boolean
   (def adj (get g :adj))
@@ -282,8 +282,8 @@ For undirected types returns the same as neighbours (edges are symmetric)."
 
 (defn structural-degree
   ```Number of distinct edges incident to `n`.
-Distinct out-edges plus in-edges for a directed graph. Self-loops excluded.
-  ```
+ Distinct out-edges plus in-edges for a directed graph. Self-loops excluded.
+```
   [g n]
   (def out-inc (length (seq [v :in (neighbours g n) :when (not= v n)] v)))
   (def in-inc (if (structurally-directed? g)
@@ -453,7 +453,6 @@ Distinct out-edges plus in-edges for a directed graph. Self-loops excluded.
  every node (DFS, components, planarity, etc) and the graph doesn't change."
   [g]
   (typecase-strict g
-    # already O(deg) per node for these, nothing to precompute
     :tree undirected-neighbours
     :weighted-tree undirected-neighbours
     :multidigraph undirected-neighbours
@@ -523,7 +522,7 @@ Distinct out-edges plus in-edges for a directed graph. Self-loops excluded.
 # ==============================================================================
 
 (defn xml-escape
-  "Escape the five XML predefined entities.."
+  "Escape predefined XML entities."
   [s]
   (var t (string s))
   (set t (string/replace-all "&" "&amp;" t))
@@ -543,12 +542,10 @@ Distinct out-edges plus in-edges for a directed graph. Self-loops excluded.
     (while (< i n)
       (def c (get t i))
       (if (= c 38)  # ampersand
-        (do
-          (def semi (string/find ";" t (+ i 1)))
+        (let [semi (string/find ";" t (+ i 1))]
           (if (nil? semi)
             (do (buffer/push-byte out c) (++ i))
-            (do
-              (def body (string/slice t (+ i 1) semi))
+            (let [body (string/slice t (+ i 1) semi)]
               (var rep nil)
               (cond
                 (= body "amp") (set rep "&")

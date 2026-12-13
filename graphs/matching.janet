@@ -250,28 +250,25 @@ Returns table {:x [nodes...] :y [nodes...]} or nil if graph is not bipartite.
 ```
   [g :any-graph x :array y :array] :array
   (def y-set @{})
-  (def match-x @{})
-  (def match-y @{})
   (each v y (put y-set v true))
+  (def match-to-x @{})
   (defn try-augment [u visited]
     (var found false)
     (each v (neighbours g u)
       (when (and (not found) (get y-set v) (not (get visited v)))
         (put visited v true)
-        (def prev (get match-y v))
+        (def prev (get match-to-x v))
         (when (or (nil? prev) (try-augment prev visited))
-          (put match-y v u)
-          (put match-x u v)
+          (put match-to-x v u)
           (set found true))))
     found)
   (each u x
-    (when (nil? (get match-x u))
-      (try-augment u @{})))
-  (seq [[u v] :pairs match-x] @[u v]))
+    (try-augment u @{}))
+  (seq [[v u] :pairs match-to-x] @[u v]))
 
 
 (define bipartite-perfect-matching?
-  "True if the bipartite graph (x, y) has a perfect matching.
+  "True when the bipartite graph (x, y) has a perfect matching.
 i.e. |x| = |y| and has a matching covering all vertices of both sides."
   [g :any-graph x :array y :array] :boolean
   (and (= (length x) (length y))
@@ -390,6 +387,8 @@ Using alternating BFS from unmatched x vertices, the cover is
 Returns (x y) from the maximum matching array `pairs`.
 ```
   [g x y pairs]
+  (def y-set @{})
+  (each v y (put y-set v true))
   # y -> matched x partner
   (def match-x @{})
   (each p pairs (put match-x (p 1) (p 0)))
@@ -408,7 +407,7 @@ Returns (x y) from the maximum matching array `pairs`.
     (each u frontier
       # alternate x -> y along unmatched edges
       (each v (neighbours g u)
-        (when (and (arr-contains? y v) (nil? (get zy v)))
+        (when (and (get y-set v) (nil? (get zy v)))
           (put zy v true)
           (def mp (get match-x v))
           (when (and mp (nil? (get zx mp)))

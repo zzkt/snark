@@ -127,21 +127,21 @@ and aggregates the resulting communities into self-weighted super-nodes.
 Returns {node: community-id}
 ```
   [g :digraph] :table
-  (def nodes (nodes g))
-  (def tw (total-weight g))
-  (def [comm comm-weight] (init-communities g nodes))
-  (if (> tw 0.0)
-    (do
-      (var moved true)
-      (while moved
-        (set moved (community-improve g nodes comm comm-weight tw)))
-      (if (< (length (distinct (values comm))) (length nodes))
-        (let [[g2 name-of] (aggregate g comm)]
-          (def inner (louvain g2))
-          (merge @{} ;(seq [[u c] :pairs comm]
-                           {u (get inner (get name-of c))})))
-        comm))
-    comm))
+   (let [nodes (nodes g)
+         tw (total-weight g)
+         [comm comm-weight] (init-communities g nodes)]
+     (if (> tw 0.0)
+       (do
+         (var moved true)
+         (while moved
+           (set moved (community-improve g nodes comm comm-weight tw)))
+         (if (< (length (distinct (values comm))) (length nodes))
+           (let [[g2 name-of] (aggregate g comm)]
+             (def inner (louvain g2))
+             (merge @{} ;(seq [[u c] :pairs comm]
+                              {u (get inner (get name-of c))})))
+           comm))
+       comm)))
 
 
 (define leiden

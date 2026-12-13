@@ -266,17 +266,47 @@ Returns  an array of node labels.
   (center-of-ecc (eccentricities-scan g)))
 
 (define average-path-length
-  "Average shortest path length between all reachable node pairs.
-   Uses BFS from each node (unweighted). Streams the sweep; see
-   `average-path-length-scan`."
+  "Average shortest path length between all reachable node pairs in graph `g`."
   [g :any-graph]  :number
   (average-path-length-scan g))
 
 (define eccentricity
   "Eccentricity of a vertex: max distance to any other vertex.
-   Returns integer distance or nil if graph has 0-1 nodes."
+ Returns integer distance or nil if graph has 0-1 nodes."
   [g :any-graph u :dynamic] :integer-or-nil
   (eccentricity-of-dists (bfs-distances g u) u))
+
+(define clustering-coefficient
+  ```Local clustering coefficient for a node `u` in graph `g`.
+
+ Measures how connected a node's neighbours are to each other. For undirected
+ graphs, it is the fraction of pairs of neighbours that are connected.
+
+ Returns a number in [0, 1].
+```
+  [g :any-graph u :node-label] :number
+  (let [ns (filter (fn [v] (not= v u)) (neighbours g u))
+        k (length ns)]
+    (if (< k 2) 0.0
+        (let [neighbour-set (frequencies ns)]
+          (var connections 0)
+          (each a ns
+            # needs both ends of the exclusion applied
+            (each b (neighbours g a)
+              (when (and (not= b a) (get neighbour-set b))
+                (++ connections))))
+          (/ connections (* k (- k 1)))))))
+
+(define average-clustering-coefficient
+  ```Find the average local clustering coefficient across all nodes of graph `g`.
+ Also known as the network clustering coefficient (Watts-Strogatz).
+```
+  [g :any-graph]  :number
+  (def nodes (nodes g))
+  (def n (length nodes))
+  (if (= n 0) 0.0
+    (/ (sum (seq [u :in nodes] (clustering-coefficient g u))) n)))
+
 
 # ==============================================================================
 #  Type-flexible clustering helpers (undirected semantics)
@@ -292,11 +322,13 @@ Returns  an array of node labels.
     (put sets u s))
   sets)
 
+
 (define undirected-neighbour-sets
   "Returns table of {node: {neighbour: true}} treating every edge as undirected."
   [g :any-graph] :table
   (def nb (make-undirected-neighbours-fn g))
   (_neighbour-sets-via g (fn [u] (nb g u))))
+
 
 (define directed-neighbour-sets
   ```Returns table of {node: {neighbour: true}} over the graph's directed neighbours.
@@ -305,6 +337,7 @@ Self-loops are dropped.```
   (_neighbour-sets-via g (fn [u]
                            (filter (fn [v] (not= v u))
                                    (neighbours g u)))))
+
 
 (defn- _count-links
   ```Ordered pairs of `neighbours` that are adjacent in `sets`.
@@ -317,6 +350,7 @@ Each triangle among the neighbours is counted twice, once per orientation.
     (each b neighbours
       (when (and (not= a b) (get na b)) (++ n))))
   n)
+
 
 (define transitivity-from-sets
  ```Find transitivty from {node: {neighbour: true}} sets.
@@ -335,45 +369,6 @@ Returns a number in [0, 1].```
     (/ triangles triples)))
 
 
-# ==============================================================================
-#  Clustering coefficient
-# ==============================================================================
-
-(define clustering-coefficient
-  ```Local clustering coefficient for a node `u` in graph `g`.
-
-Measures how connected a node's neighbours are to each other.
-For undirected graphs, the fraction of pairs of neighbours that are connected.
-Self-loops are ignored on both ends (a node is not its own neighbour).
-
-Returns a number in [0, 1].
-```
-  [g :any-graph u :node-label] :number
-  # a self-loop must not count as a neighbour
-  (def ns (filter (fn [v] (not= v u)) (neighbours g u)))
-  (def k (length ns))
-  (if (< k 2) 0.0
-    (do
-      (def neighbour-set (frequencies ns))
-      (var connections 0)
-      (each a ns
-        # needs both ends of the exclusion applied
-        (each b (neighbours g a)
-          (when (and (not= b a) (get neighbour-set b))
-            (++ connections))))
-      (/ connections (* k (- k 1))))))
-
-(define average-clustering-coefficient
-  ```Find the average local clustering coefficient across all nodes of graph `g`.
-
-Also known as a network's clustering coefficient (Watts-Strogatz).
-```
-  [g :any-graph]  :number
-  (def nodes (nodes g))
-  (def n (length nodes))
-  (if (= n 0) 0.0
-    (/ (sum (seq [u :in nodes] (clustering-coefficient g u))) n)))
-
 (define global-clustering-coefficient
   ```Find global clustering coefficient (transitivity ratio) of graph `g`.
 Computed over the graph's directed neighbours. Self-loops are excluded.
@@ -383,6 +378,7 @@ Returns a number in [0, 1].
   [g :any-graph]  :number
   (transitivity-from-sets (directed-neighbour-sets g)))
 
+
 (define local-clustering
   "Local clustering coefficient of node `u` using precomputed neighbour-sets."
   [u :dynamic sets :table] :number
@@ -390,6 +386,7 @@ Returns a number in [0, 1].
         k (length neighbours)]
     (if (< k 2) 0.0
       (/ (_count-links sets neighbours) (* k (- k 1))))))
+
 
 (define transitivity-undirected
   "Global clustering coefficient (transitivity ratio) treats graph as undirected"

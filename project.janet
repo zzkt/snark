@@ -51,6 +51,7 @@
 (declare-source
  :source ["graphs/layout/init.janet"
           "graphs/layout/circle.janet"
+          "graphs/layout/circle-packing.janet"
           "graphs/layout/common.janet"
           "graphs/layout/compact-tree.janet"
           "graphs/layout/dag.janet"
@@ -64,6 +65,7 @@
           "graphs/layout/radial.janet"
           "graphs/layout/spectral.janet"
           "graphs/layout/spring.janet"
+          "graphs/layout/spherical.janet"
           "graphs/layout/tree.janet"]
  :prefix "graphs/layout")
 

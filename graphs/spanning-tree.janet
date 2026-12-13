@@ -126,6 +126,7 @@ Self-loops are excluded.
     (fn [untagged]
       (sum (seq [[_ tbl] :pairs (untagged :adj) :when (get tbl u)] 1)))))
 
+
 # =============================================================================
 #  Counting spanning trees
 # =============================================================================
